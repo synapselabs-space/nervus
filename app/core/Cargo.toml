@@ -1,0 +1,11 @@
+[package]
+name = "nervus-core"
+version = "2.0.0"
+edition = "2024"
+description = "Measurement rules of Nervus: packet loss, outages, warnings. No Windows calls, so everything here is testable."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"

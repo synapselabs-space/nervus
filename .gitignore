@@ -3,14 +3,10 @@ Lizenz-PRIVAT/
 private-key*
 ausgestellt*.csv
 
-# Wird von Build.ps1 erzeugt
-dist/
-__pycache__/
-*.pyc
+# Wird beim Bauen erzeugt
+target/
 
-# Persoenliche Messdaten
-home/
+# Persönliche Messdaten
 errors.txt
-settings.json
 *.db
 *.sqlite*

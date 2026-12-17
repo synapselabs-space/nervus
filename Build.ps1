@@ -1,45 +1,31 @@
-﻿# Baut das ZIP zum Weitergeben und das Paket fuer den Microsoft Store.
-param([string]$IdentityName='SynapseLabs.Nervus',[string]$Publisher='CN=PLACEHOLDER',[string]$PublisherName='Synapse Labs')
-$ErrorActionPreference='Stop'
-$here=$PSScriptRoot; $out=Join-Path $here 'dist'
-$brand=Get-Content "$here\src\brand.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-$work=Join-Path $out 'work'
-if(Test-Path $work){Remove-Item $work -Recurse -Force}
-$setup="$work\$($brand.name)-$($brand.version)"; $app="$setup\app"
-New-Item -ItemType Directory $app -Force | Out-Null
-foreach($f in 'nervus.pyw','games.py','discord.py','lang.py','licensing.py','report.py','shortcut_id.py','brand.json','app.ico','logo.png','synapse.png','Manrope.ttf','Manrope-OFL.txt'){Copy-Item "$here\src\$f" $app}
-$python=if(Test-Path "$here\runtime"){"$here\runtime"}else{"$here\..\v3\runtime"}; Copy-Item $python $app -Recurse
-Copy-Item "$here\installer\Uninstall.ps1" $app
-Copy-Item "$here\installer\Install.cmd","$here\installer\Install.ps1" $setup
-# Der private Schluessel darf nie in einem Paket landen.
-$key="$here\Lizenz-PRIVAT\private-key.txt"
-if(Test-Path $key){
- $secret=(Get-Content $key -Raw).Trim().Substring(128)
- $leak=Get-ChildItem $setup -Recurse -File | Where-Object {$_.Length -lt 1MB -and [IO.File]::ReadAllText($_.FullName).Contains($secret)}
- if($leak){throw "Privater Schluessel gefunden in $($leak.FullName)"}
-}
-$zip="$out\$($brand.name)-$($brand.version).zip"
-Compress-Archive -Path $setup -DestinationPath $zip -Force
+# Testet und baut Nervus, installiert es auf diesem PC und startet es.
+# -NurBauen: nichts installieren. -Leise: danach nur neben der Uhr starten, ohne Fenster.
+param([switch]$NurBauen, [switch]$Leise)
+$ErrorActionPreference = 'Stop'
+$cargo = (Get-Command cargo -ErrorAction SilentlyContinue).Source
+if (-not $cargo) { $cargo = "$HOME\.cargo\bin\cargo.exe" }
+if (-not (Test-Path $cargo)) { throw 'Rust fehlt. Einmalig von https://rustup.rs installieren, dazu die Visual Studio Build Tools mit "Desktopentwicklung mit C++".' }
 
-# Store-Paket
-$store="$work\store"; New-Item -ItemType Directory "$store\Assets" -Force | Out-Null
-Copy-Item $app $store -Recurse
-Remove-Item "$store\app\Uninstall.ps1"
-Add-Type -AssemblyName System.Drawing
-$logo=[Drawing.Image]::FromFile("$here\Logo\Nervus-1024.png")
-foreach($x in @(@('StoreLogo',50),@('Square44',44),@('Square150',150))){
- $b=[Drawing.Bitmap]::new($x[1],$x[1]);$g=[Drawing.Graphics]::FromImage($b);$g.InterpolationMode='HighQualityBicubic';$g.PixelOffsetMode='Half'
- $g.DrawImage($logo,0,0,$x[1],$x[1]);$g.Dispose();$b.Save("$store\Assets\$($x[0]).png");$b.Dispose()
+Push-Location "$PSScriptRoot\app"
+try {
+  & $cargo test --workspace
+  if ($LASTEXITCODE) { throw 'Die Tests sind fehlgeschlagen, es wurde nichts installiert.' }
+  & $cargo build --release
+  if ($LASTEXITCODE) { throw 'Das Bauen ist fehlgeschlagen, es wurde nichts installiert.' }
+} finally { Pop-Location }
+$built = "$PSScriptRoot\app\target\release\nervus.exe"
+if ($NurBauen) { "Fertig: $built"; return }
+
+$folder = "$env:LOCALAPPDATA\Programs\Nervus"; $exe = "$folder\nervus.exe"
+# Das laufende Nervus speichert und beendet sich selbst.
+$running = @(Get-Process nervus -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
+if ($running) {
+  Start-Process $exe -ArgumentList '--quit' -Wait
+  $running | ForEach-Object { if (-not $_.WaitForExit(3000)) { Stop-Process -Id $_.Id -Force; $_.WaitForExit() } }
 }
-$logo.Dispose()
-$xml=[IO.File]::ReadAllText("$here\store\AppxManifest.xml").Replace('Name="IDENTITY_NAME"',"Name=`"$IdentityName`"").Replace('Publisher="PUBLISHER"',"Publisher=`"$Publisher`"").Replace('>PUBLISHER_NAME<',">$PublisherName<").Replace('VERSION.0',"$($brand.version).0").Replace('APP_NAME',$brand.name)
-[IO.File]::WriteAllText("$store\AppxManifest.xml",$xml)
-$make=Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
-if($make){
- & $make.FullName pack /o /d $store /p "$out\$($brand.name)-$($brand.version).msix" | Select-Object -Last 4
- if($LASTEXITCODE){throw 'Store-Paket fehlgeschlagen'}
-}else{Write-Warning 'makeappx fehlt, Store-Paket uebersprungen.'}
-foreach($k in 'donate_url','buy_url','privacy_url','imprint_url','update_url','discord_id'){if(!$brand.$k){Write-Warning "brand.json: $k ist noch leer"}}
-if($Publisher -eq 'CN=PLACEHOLDER'){Write-Warning 'Store-Kennung ist noch ein Platzhalter (Partner Center).'}
-Remove-Item $work -Recurse -Force
-Get-ChildItem $out -File | Select-Object Name,@{n='MB';e={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
+New-Item -ItemType Directory $folder -Force | Out-Null
+Copy-Item $built $exe -Force
+$link = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\Nervus.lnk")
+$link.TargetPath = $exe; $link.WorkingDirectory = $folder; $link.Save()
+if ($Leise) { Start-Process $exe -ArgumentList '--tray' } else { Start-Process $exe }
+"Installiert und gestartet: $exe"

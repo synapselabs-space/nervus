@@ -2,83 +2,41 @@
 
 **Made by [Synapse Labs](https://synapselabs.studio)**
 
-Nervus ist eine Windows-App, die deine Internetverbindung im Blick behält: Ping, Paketverlust, Störungen, Spielrunden und auf Wunsch PC-Nutzung. Englisch und Deutsch, beim ersten Start ist Englisch eingestellt. Die Messdaten bleiben auf dem eigenen PC.
+Nervus behält unter Windows deine Internetverbindung im Blick: Ping, Paketverlust, Störungen, Speedtests, Spielrunden und auf Wunsch deine PC-Nutzung. Deutsch und Englisch. Deine Messdaten bleiben auf deinem PC.
 
 ![Nervus](Vorschau/Nervus-Deutsch.png)
 
-## Ausprobieren
-In PowerShell in diesem Ordner, nacheinander:
+## Was Nervus kann
+
+| Seite | Inhalt |
+|---|---|
+| Übersicht | Live-Ping und das Wichtigste auf einen Blick |
+| Netzwerk | Verlauf der letzten zwei Minuten und zu welcher Uhrzeit die Leitung langsam ist |
+| Speedtest | Download, Upload und Ping bei voller Leitung, verglichen mit deinem Vertrag |
+| Verlauf | Jede Störung mit Uhrzeit |
+| Berichte | PDF für den Support deines Anbieters, Verbindung während jeder Spielrunde |
+| Apps & Spiele, Tastatur, Maus | Was du wie viel benutzt. Aus, bis du es einschaltest. |
+| Einstellungen | Warnungen, Discord-Status, Autostart, Sprache |
+
+Nervus ist eine einzige kleine Datei mit rund 2 MB und läuft unauffällig neben der Uhr weiter, wenn du das Fenster schließt.
+
+## Datenschutz
+
+- Alle Messwerte liegen nur auf deinem PC, in `%LOCALAPPDATA%\studio.synapselabs.nervus`. Es gibt kein Konto und keine Statistik an uns.
+- Bei Tasten wird nur gezählt, wie oft jede gedrückt wurde. Reihenfolge und Text werden nie erfasst, Mauspositionen nie gespeichert.
+- Für die Messung schickt Nervus Pings an deinen Router, Cloudflare (`1.1.1.1`) und Google (`8.8.8.8`). Der Speedtest läuft über Cloudflare und nur, wenn du ihn startest. Beide sehen dabei deine IP-Adresse, wie jede Webseite.
+- Der Discord-Status sendet nie IP-Adresse, Anbieter oder Gerätenamen und ist am Anfang aus.
+
+## Selbst bauen
+
+Einmalig [Rust](https://rustup.rs) und die Visual Studio Build Tools mit „Desktopentwicklung mit C++“ installieren. Danach in diesem Ordner:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Update-hier.ps1
-```
+Das testet, baut, installiert Nervus auf deinem PC und legt eine Verknüpfung auf den Desktop. Dasselbe noch einmal ausführen aktualisiert die App.
 
-Der erste Befehl baut die App nach `dist`, der zweite installiert oder aktualisiert sie auf diesem PC. Python muss nicht installiert sein, es liegt in `runtime`.
+## Mitarbeiten
 
-## Ordner
-
-| Ordner | Inhalt |
-|---|---|
-| `src` | Die App. Hauptdatei ist `nervus.pyw`, Texte stehen in `lang.py`. |
-| `runtime` | Mitgeliefertes Python für Windows |
-| `installer` | Installieren und Deinstallieren |
-| `store` | Vorlage für den Microsoft Store |
-| `Logo`, `Vorschau` | Logos, Screenshots, Beispiel-Bericht |
-
-## Animationen
-Die Wellen auf der Übersicht und die Startanimation sind in `src\nervus.pyw` gezeichnet (`waves`, `splash_draw`), es gibt keine Videodateien. Die Wellen laufen nur, wenn man sie sieht. Sind in Windows die Animationseffekte ausgeschaltet, bleiben beide aus.
-
-Ein fertiges Loop-Video der Wellen liegt in `Vorschau\Nervus-Waves-Loop-1080p.mp4` (20 Sekunden, ohne Schnittstelle).
-
-## Discord-Status
-Nervus kann im Discord-Profil zeigen, wie die Verbindung läuft. Der Schalter ist am Anfang aus. Unter Einstellungen > Discord-Status > Anpassen wählt man für jeden Wert Aus, Zeile 1 oder Zeile 2: Spiel, Ping, Paketverlust, Laufzeit, Tastendrücke, häufigste Taste, Mausklicks und mehr. IP-Adresse, Anbieter und Gerätenamen werden nie gesendet. Der Code steht in `src\discord.py`.
-
-Einmal einrichten:
-
-1. Auf https://discord.com/developers/applications Nervus anlegen.„Nervus“ anlegen.
-2. Unter „Rich Presence“ die vier Bilder aus `Logo\Discord` hochladen. Die Namen müssen `nervus`, `good`, `warn` und `paused` bleiben.
-3. Unter „General Information“ die „Application ID“ kopieren und in `src\brand.json` bei `discord_id` eintragen. Sie ist nicht geheim.
-4. Neu bauen und installieren.
-
-Solange `discord_id` leer ist, steht in der App „Bald verfügbar“ und es wird nichts gesendet.
-
-## Links eintragen
-Alles steht in `src\brand.json`. Links müssen mit `https://` anfangen.
-
-| Feld | Wofür |
-|---|---|
-| `donate_url` | Knopf „Buy us a coffee“. Leer: öffnet unsere Webseite. |
-| `buy_url` | Knopf „Pro holen“. Leer: zeigt „Der Verkauf startet bald“. |
-| `privacy_url`, `imprint_url` | Datenschutz und Impressum. Die Knöpfe erscheinen erst mit Link. |
-| `update_url` | Kleine Datei auf unserer Webseite, siehe unten. Leer: keine Update-Suche. |
-| `discord_id` | Kennung für den Discord-Status, siehe oben. |
-| `version` | Vor jeder neuen Ausgabe erhöhen. |
-| `public_key` | Nicht ändern. Sonst gelten alle verkauften Schlüssel nicht mehr. |
-
-Danach `Build.ps1` ausführen. In `dist` liegen dann:
-
-- **ZIP**: entpacken und `Install.cmd` starten.
-- **MSIX**: für den Microsoft Store. Es ist nicht signiert, das macht der Store. Wird nur gebaut, wenn das Windows SDK installiert ist.
-
-## Pro-Schlüssel
-Der private Schlüssel und das Programm zum Ausstellen gehören **niemals in dieses Repo**. Wer den privaten Schlüssel hat, kann unbegrenzt Pro-Schlüssel machen. Der Ordner `Lizenz-PRIVAT` ist deshalb in `.gitignore` gesperrt.
-
-## Microsoft Store
-Nach dem Anlegen der App im Partner Center die Werte von der Seite „Produktidentität“ einsetzen:
-
-```powershell
-.\Build.ps1 -IdentityName 'WERT' -Publisher 'CN=WERT' -PublisherName 'Synapse Labs'
-```
-
-## Updates für die ZIP-Version
-`update_url` zeigt auf eine Datei mit diesem Inhalt. Beide Adressen müssen auf derselben Domain liegen:
-
-```json
-{"version": "1.3.1", "url": "https://synapselabs.studio/nervus"}
-```
-
-Die App zeigt dann unten rechts einen Hinweis. Sie lädt nichts von selbst herunter.
+Aufbau, Regeln und offene Punkte stehen in [AGENTS.md](AGENTS.md). KI-Assistenten lesen die Datei automatisch.

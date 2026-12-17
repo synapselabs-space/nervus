@@ -1,0 +1,11 @@
+[workspace]
+members = ["core", "nervus"]
+resolver = "3"
+
+# Small and quick to load: Nervus runs in the background all day.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
