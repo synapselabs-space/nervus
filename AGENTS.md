@@ -131,12 +131,13 @@ Something is done when the tests pass, the pictures look right and it was tried 
 ## Git
 
 - Commit messages in English.
+- The repository is public since 17.12.2026. Whatever is pushed can be read by everybody at once and stays in the history.
+- `main` is protected: pull requests need the approval of a maintainer, and the history cannot be overwritten. Only the maintainers push directly.
 - Contributions from outside arrive as pull requests (`CONTRIBUTING.md`). Only a maintainer accepts them, never an AI on its own. The code is under GPL-3.0, so new libraries need a compatible licence.
 - The version is raised in `app/nervus/Cargo.toml`, `app/core/Cargo.toml` and `app/nervus/assets/nervus.rc` (four entries) together. The app reads it from `Cargo.toml`.
 
 ## Open points
 
-- When the repository becomes public: protect `main` on GitHub, so changes only arrive through reviewed pull requests.
 - Windows 10 was never tried. The icon font falls back to the older one there.
 - The program is not signed, so Windows warns on other PCs at the first start.
 
