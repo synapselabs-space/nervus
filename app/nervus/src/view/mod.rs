@@ -17,6 +17,7 @@ use crate::motion::Motion;
 use crate::splash;
 use crate::state::{Options, Snapshot, report};
 use crate::store::Entry;
+use crate::update::Update;
 use crate::waves::{Area, Waves, cross_fade};
 use nervus_core::{Limits, LinkKind, Method, Status};
 
@@ -70,6 +71,7 @@ enum Switch {
     Autostart,
     CardTimer,
     CardButton,
+    Updates,
 }
 
 impl Switch {
@@ -87,6 +89,7 @@ impl Switch {
             Switch::Discord => &mut o.discord,
             Switch::CardTimer => &mut o.discord_card.timer,
             Switch::CardButton => &mut o.discord_card.button,
+            Switch::Updates => &mut o.updates,
         }
     }
 }
@@ -107,6 +110,8 @@ enum Action {
     CardLine(usize, u8),
     CardPeriod(usize),
     Speed,
+    Update,
+    Restart,
     Report,
     Folder,
     TestNotice,
@@ -124,6 +129,10 @@ pub enum Wish {
     Options(Box<dyn FnOnce(&mut Options)>),
     Autostart(bool),
     Speed,
+    /// Looks for a new version.
+    Update,
+    /// Starts the new version.
+    Restart,
     /// The report for a period as a PDF.
     Report(usize),
     Folder,
@@ -179,6 +188,7 @@ const BUTTON: u32 = 0xC00;
 /// Bars of charts.
 const BAR: u32 = 0xD00;
 const WARNING: u32 = 0x303;
+const RESTART: u32 = 0x304;
 const HOVER: u32 = 0x1_0000;
 const CHOSEN: u32 = 0x2_0000;
 const NAV_PILL: u32 = 0x3_0001;
@@ -311,7 +321,7 @@ impl View {
                 self.motion.jump(GRAPH_SHIFT, passed);
             }
         }
-        let other = old.status != new.status || old.paused != new.paused || old.texts != new.texts || old.options != new.options || old.warning.is_some() != new.warning.is_some() || old.events.first().map(|e| &e.at) != new.events.first().map(|e| &e.at);
+        let other = old.status != new.status || old.paused != new.paused || old.texts != new.texts || old.options != new.options || old.update != new.update || old.warning.is_some() != new.warning.is_some() || old.events.first().map(|e| &e.at) != new.events.first().map(|e| &e.at);
         if other {
             self.soften(g, 0.0);
         }
@@ -417,6 +427,8 @@ impl View {
             Action::CardLine(part, line) => wishes.push(Wish::Options(Box::new(move |o| o.discord_card.lines[part] = line))),
             Action::CardPeriod(period) => wishes.push(Wish::Options(Box::new(move |o| o.discord_card.period = period))),
             Action::Speed => wishes.push(Wish::Speed),
+            Action::Update => wishes.push(Wish::Update),
+            Action::Restart => wishes.push(Wish::Restart),
             Action::Report if self.pdf != Pdf::Working => {
                 self.pdf = Pdf::Working;
                 wishes.push(Wish::Report(self.period));
@@ -794,7 +806,18 @@ impl View {
                 parts.push(format!("{name} {}", if on { t.pick("on", "an") } else { t.pick("off", "aus") }));
             }
         }
-        g.text(l.left + 19.0, y, 360.0, &parts.join("   ·   "), 13.0, Font::Text, DIM, Align::Left);
+        let room = if matches!(s.update, Update::Ready(_)) { l.content - 270.0 } else { 360.0 };
+        g.text(l.left + 19.0, y, room, &parts.join("   ·   "), 13.0, Font::Text, DIM, Align::Left);
+        if let Update::Ready(version) = &s.update {
+            let label = if t.german { format!("Nervus {version} ist da  ·  Neu starten") } else { format!("Nervus {version} is ready  ·  Restart") };
+            let w = g.text_width(&label, 13.0, Font::Bold) + 32.0;
+            let x = l.left + l.content - w;
+            let lit = self.lit(RESTART);
+            g.fill(x, y - 6.0, w, 32.0, blend(MINT, WHITE, lit * 0.3), 16.0);
+            g.text(x, y + 1.0, w, &label, 13.0, Font::Bold, BG, Align::Center);
+            self.hit(g, RESTART, x, y - 6.0, w, 32.0, Action::Restart);
+            return;
+        }
         let version = format!("Nervus {VERSION}");
         let right = if l.content >= 560.0 { format!("{}  {}   ·   {version}", t.pick("Awake since system start", "Wach seit Systemstart"), t.duration(s.uptime)) } else { version };
         g.text(l.left, y, l.content, &right, 13.0, Font::Text, DIM, Align::Right);
@@ -973,6 +996,15 @@ mod tests {
                     let mut view = open(page, &s);
                     view.frame(&mut g, &s, 0.0);
                     view.frame(&mut g, &s, 0.02);
+                    if page == Page::Overview {
+                        let ready = Snapshot { update: Update::Ready("2.2.0".into()), ..s.clone() };
+                        let mut view = open(page, &ready);
+                        view.frame(&mut g, &ready, 0.0);
+                        assert!(view.hits.iter().any(|h| h.action == Action::Restart));
+                        keep(&mut g, &format!("Update-{width}-{}.bmp", if german { "de" } else { "en" }));
+                        view = open(page, &s);
+                        view.frame(&mut g, &s, 0.0);
+                    }
                     let mut keys: Vec<u32> = view.hits.iter().map(|h| h.key).collect();
                     keys.sort();
                     let all = keys.len();

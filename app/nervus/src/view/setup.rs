@@ -34,7 +34,7 @@ impl View {
         let (last, ink) = if self.failed {
             (t.pick("This could not be saved. Please try again.", "Das konnte nicht gespeichert werden. Bitte versuch es noch einmal."), RED)
         } else {
-            (t.pick("You can change everything later in the settings.", "Alles lässt sich später in den Einstellungen ändern."), DIM)
+            (t.pick("New versions come by themselves from GitHub. You can change everything later in the settings.", "Neue Versionen kommen von selbst über GitHub. Alles lässt sich später in den Einstellungen ändern."), DIM)
         };
 
         let tall = |text: &str, size: f32, w: f32| g.paragraph(0.0, 0.0, w, text, size, None);

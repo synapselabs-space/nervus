@@ -1,6 +1,6 @@
 [package]
 name = "nervus"
-version = "2.0.0"
+version = "2.1.0"
 license = "GPL-3.0-only"
 edition = "2024"
 description = "Connection monitor by Synapse Labs"
@@ -51,6 +51,7 @@ features = [
   "Win32_NetworkManagement_WiFi",
   "Win32_Networking_WinHttp",
   "Win32_Networking_WinSock",
+  "Win32_Security_Cryptography",
   "Win32_System_IO",
   "Win32_System_SystemInformation",
   "Win32_System_WindowsProgramming",

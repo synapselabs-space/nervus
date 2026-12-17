@@ -2,6 +2,7 @@
 
 mod discord;
 mod gfx;
+mod install;
 mod motion;
 mod net;
 mod report;
@@ -11,6 +12,7 @@ mod state;
 mod store;
 mod system;
 mod texts;
+mod update;
 mod view;
 mod waves;
 
@@ -50,6 +52,8 @@ const WM_REPORT: u32 = WM_APP + 4;
 const WM_SPEED: u32 = WM_APP + 5;
 /// `nervus.exe --quit` asks the running one to end, for example before an update.
 const WM_LEAVE: u32 = WM_APP + 6;
+/// The search for a new version is over.
+const WM_UPDATE: u32 = WM_APP + 7;
 /// Timer of the window for pages that count seconds.
 const SECONDS: usize = 1;
 /// Milliseconds between two pictures while something moves.
@@ -74,6 +78,14 @@ struct App {
     window: Option<Window>,
     input: Input,
     taskbar_created: u32,
+    /// Start again after the end, with or without the window.
+    restart: Option<Restart>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Restart {
+    Window,
+    Tray,
 }
 
 thread_local! {
@@ -262,6 +274,14 @@ fn grant(wish: Wish) {
             test_speed();
             true
         }
+        Wish::Update => {
+            look_for_update();
+            true
+        }
+        Wish::Restart => {
+            restart(Restart::Window);
+            true
+        }
         Wish::Report(period) => {
             write_report(period);
             true
@@ -324,6 +344,58 @@ fn test_speed() {
     if let Err(e) = started {
         report("starting the speed test", e);
         lock(nervus()).end_speed(speed::Live { stage: speed::Stage::Failed, ..Default::default() });
+    }
+}
+
+/// Looks for a new version on a thread of its own.
+fn look_for_update() {
+    let Some(hidden) = with(|app| app.hidden.0 as isize) else { return };
+    if !lock(nervus()).start_update() {
+        return;
+    }
+    // A copy from a build must not replace the installed one.
+    if !install::installed() {
+        return lock(nervus()).end_update(update::Update::Failed);
+    }
+    let started = std::thread::Builder::new().name("update".into()).spawn(move || {
+        let found = update::look();
+        lock(nervus()).end_update(found);
+        let _ = unsafe { PostMessageW(Some(HWND(hidden as _)), WM_UPDATE, WPARAM(0), LPARAM(0)) };
+    });
+    if let Err(e) = started {
+        report("looking for updates", e);
+        lock(nervus()).end_update(update::Update::Failed);
+    }
+}
+
+/// Exchanges the program and starts the new one as soon as this one has saved everything.
+fn restart(how: Restart) {
+    match install::swap() {
+        Ok(()) => {
+            with(|app| app.restart = Some(how));
+            unsafe { PostQuitMessage(0) };
+        }
+        Err(e) => {
+            report("installing the update", e);
+            lock(nervus()).end_update(update::Update::Failed);
+        }
+    }
+}
+
+/// Runs after every round: new versions arrive by themselves and start while the window is closed.
+fn keep_up_to_date() {
+    if !install::installed() {
+        return;
+    }
+    let (due, may_restart) = {
+        let nervus = lock(nervus());
+        (nervus.update_due(), nervus.may_restart())
+    };
+    if due {
+        look_for_update();
+    }
+    if may_restart && with(|app| app.window.is_none() && app.restart.is_none()).unwrap_or(false) {
+        restart(Restart::Tray);
     }
 }
 
@@ -549,8 +621,9 @@ unsafe extern "system" fn hidden_proc(handle: HWND, message: u32, wparam: WPARAM
                 };
                 notify(handle, kind, &title, &text);
             }
+            keep_up_to_date();
         }
-        WM_SPEED => refresh(),
+        WM_SPEED | WM_UPDATE => refresh(),
         WM_REPORT => {
             let state = [Pdf::None, Pdf::Working, Pdf::Done, Pdf::Empty, Pdf::Failed][wparam.0.min(4)];
             with_window(|w| {
@@ -596,20 +669,37 @@ fn instance() -> HSTRING {
     HSTRING::from(format!("studio.synapselabs.nervus{}", if folder == 0 { String::new() } else { format!(".{folder:x}") }))
 }
 
-fn start() -> std::result::Result<(), Box<dyn std::error::Error>> {
+/// Asks the running Nervus to end and waits until it has saved everything.
+fn end_running() -> Result<()> {
     unsafe {
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let name = instance();
         let mutex = CreateMutexW(None, true, &HSTRING::from(format!("Local\\{name}")))?;
         let runs = GetLastError() == ERROR_ALREADY_EXISTS;
-        if std::env::args().any(|a| a == "--quit") {
-            if runs && let Ok(other) = FindWindowW(HIDDEN_CLASS, &name) {
-                PostMessageW(Some(other), WM_LEAVE, WPARAM(0), LPARAM(0))?;
-                // The running one holds it until everything is saved.
-                WaitForSingleObject(mutex, 8000);
-            }
-            return Ok(());
+        if runs && let Ok(other) = FindWindowW(HIDDEN_CLASS, &name) {
+            PostMessageW(Some(other), WM_LEAVE, WPARAM(0), LPARAM(0))?;
+            // The running one holds it until the end.
+            WaitForSingleObject(mutex, 8000);
         }
+        CloseHandle(mutex)
+    }
+}
+
+fn start() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let asked = |what: &str| std::env::args().any(|a| a == what);
+        if asked("--quit") {
+            return Ok(end_running()?);
+        }
+        if asked("--uninstall") {
+            return install::uninstall();
+        }
+        if install::is_setup(&std::env::current_exe()?) {
+            return install::setup();
+        }
+        let name = instance();
+        let mutex = CreateMutexW(None, true, &HSTRING::from(format!("Local\\{name}")))?;
+        let runs = GetLastError() == ERROR_ALREADY_EXISTS;
         if runs {
             if let Ok(other) = FindWindowW(HIDDEN_CLASS, &name) {
                 let _ = AllowSetForegroundWindow(ASFW_ANY);
@@ -620,6 +710,11 @@ fn start() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let folder = data_folder();
         std::fs::create_dir_all(&folder)?;
         state::log_into(&folder);
+        if install::installed()
+            && let Err(e) = install::tidy()
+        {
+            report("the list of apps", e);
+        }
         let shared = NERVUS.get_or_init(|| Mutex::new(Nervus::open(Store::open(&folder.join("nervus.db")).expect("opening nervus.db")).expect("reading nervus.db")));
 
         let module = GetModuleHandleW(None)?;
@@ -632,11 +727,11 @@ fn start() -> std::result::Result<(), Box<dyn std::error::Error>> {
         }
         let hidden = CreateWindowExW(Default::default(), HIDDEN_CLASS, &name, Default::default(), 0, 0, 0, 0, None, None, Some(module.into()), None)?;
         let taskbar_created = RegisterWindowMessageW(w!("TaskbarCreated"));
-        APP.with(|app| *app.borrow_mut() = Some(App { hidden, window: None, input: Input::default(), taskbar_created }));
+        APP.with(|app| *app.borrow_mut() = Some(App { hidden, window: None, input: Input::default(), taskbar_created, restart: None }));
         show_tray(hidden);
         listen();
         discord::sync(shared);
-        if !std::env::args().any(|a| a == "--tray") {
+        if !asked("--tray") {
             open_window();
         }
 
@@ -656,6 +751,9 @@ fn start() -> std::result::Result<(), Box<dyn std::error::Error>> {
         count_input();
         lock(shared).close();
         let _ = CloseHandle(mutex);
+        if let Some(how) = with(|app| app.restart).flatten() {
+            install::launch(how == Restart::Tray)?;
+        }
     }
     Ok(())
 }

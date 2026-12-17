@@ -16,16 +16,12 @@ try {
 $built = "$PSScriptRoot\app\target\release\nervus.exe"
 if ($BuildOnly) { "Done: $built"; return }
 
-$folder = "$env:LOCALAPPDATA\Programs\Nervus"; $exe = "$folder\nervus.exe"
-# A running Nervus saves everything and ends by itself.
-$running = @(Get-Process nervus -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
-if ($running) {
-  Start-Process $exe -ArgumentList '--quit' -Wait
-  $running | ForEach-Object { if (-not $_.WaitForExit(3000)) { Stop-Process -Id $_.Id -Force; $_.WaitForExit() } }
-}
-New-Item -ItemType Directory $folder -Force | Out-Null
-Copy-Item $built $exe -Force
-$link = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\Nervus.lnk")
-$link.TargetPath = $exe; $link.WorkingDirectory = $folder; $link.Save()
-if ($Tray) { Start-Process $exe -ArgumentList '--tray' } else { Start-Process $exe }
-"Installed and started: $exe"
+# The same program installs itself when it is called setup. It also ends a running Nervus before.
+$setup = "$PSScriptRoot\app\target\release\Nervus-Setup.exe"
+Copy-Item $built $setup -Force
+$start = @{ FilePath = $setup; PassThru = $true }
+if ($Tray) { $start.ArgumentList = '--tray' }
+$run = Start-Process @start
+$run.WaitForExit()
+if ($run.ExitCode) { throw 'The installation failed.' }
+"Installed and started: $env:LOCALAPPDATA\Programs\Nervus\nervus.exe"

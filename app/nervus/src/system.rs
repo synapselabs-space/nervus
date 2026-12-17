@@ -9,7 +9,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyNameTextW, VIRTUAL_KEY};
 use windows::Win32::UI::Input::*;
 use windows::Win32::UI::Shell::{FOLDERID_Documents, KF_FLAG_DEFAULT, SHGetKnownFolderPath, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetShellWindow, GetWindowThreadProcessId, RI_KEY_BREAK, RI_KEY_E0, SW_SHOWNORMAL};
-use windows::core::{HSTRING, PCWSTR, PWSTR, Result, w};
+use windows::core::{GUID, HSTRING, PCWSTR, PWSTR, Result, w};
 
 use std::collections::HashMap;
 
@@ -52,8 +52,13 @@ pub fn open(target: &str) {
 }
 
 pub fn documents() -> Option<PathBuf> {
+    known_folder(&FOLDERID_Documents)
+}
+
+/// A folder of the user, wherever it was moved to.
+pub fn known_folder(which: &GUID) -> Option<PathBuf> {
     unsafe {
-        let path = SHGetKnownFolderPath(&FOLDERID_Documents, KF_FLAG_DEFAULT, None).ok()?;
+        let path = SHGetKnownFolderPath(which, KF_FLAG_DEFAULT, None).ok()?;
         let text = path.to_string().ok();
         windows::Win32::System::Com::CoTaskMemFree(Some(path.0.cast()));
         text.map(PathBuf::from)

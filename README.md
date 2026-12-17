@@ -14,9 +14,17 @@
   <img src="https://img.shields.io/badge/account-none-0A7F7B" alt="No account">
 </p>
 
+<p align="center"><b><a href="https://github.com/synapselabs-space/nervus/releases/latest/download/Nervus-Setup.exe">Download for Windows</a></b></p>
+
 <p align="center">English · <a href="README.de.md">Deutsch</a></p>
 
 ![The overview with live ping, packet loss and outages](docs/overview.png)
+
+## Install
+
+Download [Nervus-Setup.exe](https://github.com/synapselabs-space/nervus/releases/latest/download/Nervus-Setup.exe) and open it. That is all: no administrator, no questions. Nervus keeps itself up to date and can be removed in the Windows settings like any other app.
+
+It needs Windows 11 (Windows 10 should work but is untested). Nervus is not signed with a paid certificate yet, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
 
 ## What it does
 
@@ -47,18 +55,18 @@ Nervus runs all day, so it has to be small: a single 2 MB file without a browser
 - **No account, no telemetry.** Measurements are stored only on your PC, in `%LOCALAPPDATA%\studio.synapselabs.nervus`.
 - **Keys are only counted.** Nervus stores how often each key was pressed, never the order or the text. Mouse positions and Wi-Fi names are never stored.
 - **Recording is off until you turn it on.** That applies to games, app times, keys and mouse as well as the Discord status.
-- **What goes online:** pings to your router, Cloudflare (`1.1.1.1`) and Google (`8.8.8.8`). If they stay unanswered, Nervus tries a plain connection instead. The speed test uses Cloudflare and only runs when you start it. These servers see your IP address, like any website does.
+- **What goes online:** pings to your router, Cloudflare (`1.1.1.1`) and Google (`8.8.8.8`). If they stay unanswered, Nervus tries a plain connection instead. The speed test uses Cloudflare and only runs when you start it. Twice a day Nervus looks for a new version on GitHub, which you can switch off. These servers see your IP address, like any website does.
 - **The Discord status** never contains your IP address, provider or device names.
 
 ## Build it yourself
 
-There is no ready-made download yet. You need Windows 11 (Windows 10 should work but is untested), [Rust](https://rustup.rs) and the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++". Then run this in the project folder:
+You need [Rust](https://rustup.rs) and the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++". Then run this in the project folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-This tests and builds Nervus, installs it for your user and puts a shortcut on your desktop. Run it again to update. With `-BuildOnly` nothing is installed.
+This tests, builds and installs Nervus. With `-BuildOnly` nothing is installed.
 
 ## Contributing
 

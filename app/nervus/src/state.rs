@@ -6,6 +6,7 @@ use crate::speed::{Live, Speed, Stage};
 use crate::store::{Entry, Point, Rhythm, Store};
 use crate::system::{self, Counts};
 use crate::texts::Texts;
+use crate::update::Update;
 use chrono::{Datelike, Days, Local, NaiveDate, Timelike};
 use nervus_core::activity::Activity;
 use nervus_core::games::{Session, Tracker, game_name};
@@ -19,6 +20,10 @@ use std::time::Duration;
 const ROUND: f64 = 1.95;
 const SAVE_EVERY: f64 = 30.0;
 const EVENTS: usize = 1000;
+/// Seconds until Nervus looks for a new version: after the start, after that, and when it did not work.
+const FIRST_LOOK: f64 = 60.0;
+const NEXT_LOOK: f64 = 12.0 * 3600.0;
+const LOOK_AGAIN: f64 = 3600.0;
 /// Measurements for the report are kept for a little more than a year.
 const KEEP_DAYS: u64 = 400;
 
@@ -27,6 +32,7 @@ const KEEP_DAYS: u64 = 400;
 #[serde(default)]
 pub struct Options {
     pub alerts: bool,
+    pub updates: bool,
     pub games: bool,
     pub apps: bool,
     pub keys: bool,
@@ -46,7 +52,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Self {
         let discord_card = Choice::default();
-        Self { alerts: true, games: false, apps: false, keys: false, mouse: false, discord: false, discord_card, dpi: 800, plan: 0, ready: false, period: 3, window: None }
+        Self { alerts: true, updates: true, games: false, apps: false, keys: false, mouse: false, discord: false, discord_card, dpi: 800, plan: 0, ready: false, period: 3, window: None }
     }
 }
 
@@ -76,6 +82,8 @@ pub struct Nervus {
     sessions: Arc<Vec<Session>>,
     speeds: Arc<Vec<Speed>>,
     speed: Live,
+    update: Update,
+    next_look: f64,
     options: Options,
     german: bool,
     paused: bool,
@@ -125,6 +133,7 @@ pub struct Snapshot {
     pub speeds: Arc<Vec<Speed>>,
     /// The speed test that is running, or the last one since the start.
     pub speed: Live,
+    pub update: Update,
     pub playing: Option<Session>,
     pub limits: Limits,
     pub options: Options,
@@ -182,6 +191,8 @@ impl Nervus {
             sessions: Arc::new(store.sessions()?),
             speeds: Arc::new(store.speeds("", "9")?),
             speed: Live::default(),
+            update: Update::default(),
+            next_look: now + FIRST_LOOK,
             store,
             day: String::new(),
             hour: 0,
@@ -404,6 +415,34 @@ impl Nervus {
         self.monitor.resume(net::awake());
     }
 
+    /// Whether it is time to look for a new version. Never during a game or a speed test.
+    pub fn update_due(&self) -> bool {
+        self.options.updates && net::awake() >= self.next_look && !self.paused && !self.busy()
+    }
+
+    /// Returns whether a search may start now, only one runs at a time.
+    pub fn start_update(&mut self) -> bool {
+        let free = !matches!(self.update, Update::Checking | Update::Ready(_));
+        if free {
+            self.update = Update::Checking;
+        }
+        free
+    }
+
+    pub fn end_update(&mut self, update: Update) {
+        self.next_look = net::awake() + if update == Update::Failed { LOOK_AGAIN } else { NEXT_LOOK };
+        self.update = update;
+    }
+
+    /// Whether Nervus may restart without anybody noticing.
+    pub fn may_restart(&self) -> bool {
+        matches!(self.update, Update::Ready(_)) && self.options.updates && !self.paused && !self.busy() && self.journal.outage().is_none()
+    }
+
+    fn busy(&self) -> bool {
+        self.speed.runs() || self.tracker.playing(net::awake()).is_some()
+    }
+
     /// Returns whether the choice could be saved.
     pub fn set_language(&mut self, german: bool) -> bool {
         self.german = german;
@@ -491,6 +530,7 @@ impl Nervus {
             sessions: self.sessions.clone(),
             speeds: self.speeds.clone(),
             speed: self.speed.clone(),
+            update: self.update.clone(),
             playing: self.tracker.playing(now).filter(|_| !self.paused).cloned(),
             limits: m.limits.clone(),
             options: self.options.clone(),
@@ -588,6 +628,7 @@ pub fn example(german: bool) -> Snapshot {
             up: (0..35).map(|i| 42.0 * (1.0 - (-(i as f32) / 4.0).exp()) + [1.0, -2.0, 2.0][i % 3]).map(|v: f32| v.max(0.0)).collect(),
             ..Live::default()
         },
+        update: Update::Newest,
         playing: None,
         limits: Limits::default(),
         options: Options { plan: 250, games: true, apps: true, keys: true, mouse: true, ready: true, ..Options::default() },
@@ -628,5 +669,24 @@ mod tests {
         assert!(n.set_options(Options { ready: true, games: false, ..s.options }));
         assert_eq!(n.snapshot().limits.lan_mbit, 2500);
         assert!(n.snapshot().playing.is_none(), "switched off");
+    }
+
+    #[test]
+    fn updates_wait_for_a_quiet_moment() {
+        let mut n = Nervus::open(Store::memory()).unwrap();
+        assert!(!n.update_due(), "not right after the start");
+        n.next_look = 0.0;
+        assert!(n.update_due() && n.start_update() && !n.start_update());
+        n.end_update(Update::Ready("9.0.0".into()));
+        assert!(!n.start_update() && n.may_restart());
+        n.options.games = true;
+        n.learn(Round::default(), None);
+        let round = Round { link: Link { kind: LinkKind::Lan, ..Link::default() }, targets: [Some(20); 2], router: Some(1), pings: Some([Some(20); 2]), ..Round::default() };
+        n.learn(round, Some("Rust".into()));
+        assert!(!n.may_restart(), "somebody plays");
+        n.tracker = Tracker::default();
+        assert!(n.may_restart());
+        n.options.updates = false;
+        assert!(!n.may_restart() && !n.update_due(), "switched off");
     }
 }

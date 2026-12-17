@@ -17,7 +17,7 @@ Since version 2.0 everything is native Rust: no browser, no Python, no graphics 
 
 ## What must never happen
 
-1. **Measurements leave the PC.** No account, no telemetry, no crash reports over the network. The only connections are: tests of the router, `1.1.1.1` and `8.8.8.8` (pings, or a connection to port 443 if they are filtered), the speed test to `speed.cloudflare.com` after a click, and Discord through its app on the same PC while the switch is on.
+1. **Measurements leave the PC.** No account, no telemetry, no crash reports over the network. The only connections are: tests of the router, `1.1.1.1` and `8.8.8.8` (pings, or a connection to port 443 if they are filtered), the speed test to `speed.cloudflare.com` after a click, the search for updates on GitHub (after the start and every 12 hours, can be switched off), and Discord through its app on the same PC while the switch is on.
 2. **Keys:** only how often each key was pressed is counted. Never store order, single times or text, not even briefly for a test.
 3. **Mouse:** never store positions, only clicks and distance.
 4. **Wi-Fi names** are never read.
@@ -36,6 +36,7 @@ When something about stored or sent data changes, change the privacy section of 
 | `brand` | Logos and the loop video of the waves. `brand/discord` holds the four pictures of the Discord application, their names must stay `nervus`, `good`, `warn`, `paused`. |
 | `docs` | Screenshots and sample report for the READMEs, with example data. |
 | `Build.ps1` | Tests, builds and installs on this PC. |
+| `Release.ps1` | Builds and signs a release into `dist`, with `-Draft` also as a draft on GitHub. |
 
 ### `app/core/src`
 
@@ -55,6 +56,8 @@ When something about stored or sent data changes, change the privacy section of 
 | `store.rs` | The SQLite file with all tables |
 | `net.rs` | One round of tests: pings, adapter, Wi-Fi signal |
 | `speed.rs` | Speed test (WinHTTP, 8 connections, 7 seconds each for download and upload) |
+| `install.rs` | Installs, exchanges and removes Nervus, entry in the list of apps, shortcuts |
+| `update.rs` | Looks for a new version, checks signature and file |
 | `report.rs` | The PDF for the provider, written without a library |
 | `discord.rs` | Discord status through the local pipe of the Discord app |
 | `system.rs` | Program in the foreground, key names, start with Windows, counting input |
@@ -72,6 +75,17 @@ When something about stored or sent data changes, change the privacy section of 
 4. The usual tests rest during a speed test, otherwise there would be false warnings.
 
 Data is stored in `%LOCALAPPDATA%\studio.synapselabs.nervus\nervus.db`, errors go to `errors.txt` beside it, reports to `Documents\Nervus`. Measurements are deleted after about 400 days (`KEEP_DAYS`), so a new table also needs a line where `store.rs` deletes. New fields in `Options` need a default, so old settings stay readable. Data of the Python version is not taken over.
+
+## Setup and updates
+
+- **There is no separate installer.** `Nervus-Setup.exe` is the same program: if its name contains "setup", it copies itself to `%LOCALAPPDATA%\Programs\Nervus`, makes the shortcuts and starts Nervus. `nervus.exe --uninstall` removes it (`--quiet` without questions, measurements stay).
+- A release has two files: `Nervus-Setup.exe` and `nervus-update.txt` (version, SHA-256, signature, one per line). Installed copies read the second one from the newest published release. Drafts and private repositories are invisible to them.
+- **Only updates signed with our key are installed** (ECDSA P-256, public part in `update.rs`). Never weaken or skip that check, and never put the private key into the repository or on GitHub. Without the key nobody can update installed copies any more, so it needs a backup.
+- The new program lies beside the running one until Nervus restarts: by itself while the window is closed and nobody plays, or with the button at the bottom of the window. Only the installed copy updates itself.
+- `NERVUS_UPDATES=<address>` uses another server for tests. Together with another `LOCALAPPDATA` and `NERVUS_HOME` the whole way can be tried beside the real Nervus. Shortcuts, the list of apps and the start with Windows are shared, so save them before.
+- The C runtime is built in (`app/.cargo/config.toml`), otherwise Nervus would not start on a fresh Windows.
+
+Publishing a new version: raise the version, adapt `docs/release-notes.md`, commit and push, run `Release.ps1 -Draft`, install the file from the draft once, and only then a maintainer publishes it.
 
 ## Being light is a feature
 
@@ -99,7 +113,7 @@ Needed once: [Rust](https://rustup.rs) and the Visual Studio Build Tools with "D
 powershell -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-`-BuildOnly` installs nothing, `-Tray` starts Nervus without a window afterwards. Single steps, inside `app`:
+It installs with the setup of Nervus itself. `-BuildOnly` installs nothing, `-Tray` starts Nervus without a window afterwards. Single steps, inside `app`:
 
 ```powershell
 cargo test --workspace
@@ -122,7 +136,6 @@ Something is done when the tests pass, the pictures look right and it was tried 
 
 ## Open points
 
-- Installer with automatic updates, built on GitHub. A template for the Microsoft Store is in the history (`store/AppxManifest.xml` in `a903aad`).
 - When the repository becomes public: protect `main` on GitHub, so changes only arrive through reviewed pull requests.
 - Windows 10 was never tried. The icon font falls back to the older one there.
 - The program is not signed, so Windows warns on other PCs at the first start.

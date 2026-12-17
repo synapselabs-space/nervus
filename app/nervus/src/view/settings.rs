@@ -2,10 +2,12 @@
 
 use super::*;
 
-/// Space above and below the rows of the second card.
-const FRAME: f32 = 60.0;
-/// The switches and the language.
+/// Where the rows of the second card start and the space below them.
+const TOP: f32 = 44.0;
+const FRAME: f32 = TOP + 8.0;
+/// The switches, and the language that needs a little more than one row.
 const ROWS: f32 = 8.0;
+const LAST: f32 = 1.3;
 
 impl View {
     pub(super) fn settings(&mut self, g: &Gfx, s: &Snapshot) -> f32 {
@@ -22,7 +24,7 @@ impl View {
         let notices = 46.0 + g.paragraph(0.0, 0.0, side - 44.0, about, 14.0, None) + 14.0 + 40.0 + 20.0;
         let error = t.pick("This could not be saved. Please try again.", "Das konnte nicht gespeichert werden. Bitte versuch es noch einmal.");
         let failed = if self.failed { GAP + g.paragraph(0.0, 0.0, side - 8.0, error, 14.0, None) } else { 0.0 };
-        let switches = FRAME + ROWS * 38.0;
+        let switches = FRAME + (ROWS + LAST) * 34.0;
 
         // Next to each other both columns end at the same height.
         let limits = self.limits_height(g, s, w);
@@ -100,17 +102,28 @@ impl View {
             (Switch::Alerts, t.pick("Notifications", "Benachrichtigungen")),
             (Switch::Discord, t.pick("Discord status", "Discord-Status")),
             (Switch::Autostart, t.pick("Start with Windows", "Mit Windows starten")),
+            (Switch::Updates, t.pick("Updates", "Updates")),
         ];
         let (left, inner) = (x + 22.0, w - 44.0);
-        let pitch = (height - FRAME) / ROWS;
+        let pitch = (height - FRAME) / (ROWS + LAST);
         for (i, (which, label)) in rows.into_iter().enumerate() {
-            let y = y + 48.0 + pitch * i as f32 + (pitch - 34.0) / 2.0;
+            let y = y + TOP + pitch * i as f32 + (pitch - 34.0) / 2.0;
             self.switch_row(g, s, which, left, y, inner, label);
             if which == Switch::Discord {
-                self.customize(g, left + inner - 54.0, y + 3.0, t.pick("Customize", "Anpassen"));
+                self.row_button(g, 10, left + inner - 54.0, y + 3.0, t.pick("Customize", "Anpassen"), Action::Page(Page::Discord));
+            }
+            if which == Switch::Updates {
+                let (label, action) = match s.update {
+                    Update::Unknown => (t.pick("Check now", "Jetzt suchen"), Action::Update),
+                    Update::Checking => (t.pick("Checking …", "Sucht …"), Action::Look),
+                    Update::Newest => (t.pick("Up to date", "Aktuell"), Action::Update),
+                    Update::Failed => (t.pick("Not reachable", "Nicht erreichbar"), Action::Update),
+                    Update::Ready(_) => (t.pick("Restart", "Neu starten"), Action::Restart),
+                };
+                self.row_button(g, 13, left + inner - 54.0, y + 3.0, label, action);
             }
         }
-        let y = y + 48.0 + pitch * (ROWS - 1.0) + (pitch - 43.0) / 2.0;
+        let y = y + TOP + pitch * ROWS + (pitch * LAST - 43.0) / 2.0;
         let names = ["English", "Deutsch"];
         let widths = names.map(|n| g.text_width(n, 13.0, Font::Bold) + 32.0);
         let pill = widths.iter().sum::<f32>() + 10.0;
@@ -118,14 +131,14 @@ impl View {
         self.choices(g, left + inner - pill, y, &names, &widths, usize::from(t.german), LANGUAGE, (LANGUAGE_LEFT, LANGUAGE_WIDTH), |i| Action::Language(i == 1));
     }
 
-    /// A small button inside the Discord row, it ends at `right`. Its place comes after the one of the row, so it wins.
-    fn customize(&mut self, g: &Gfx, right: f32, y: f32, label: &str) {
-        let key = BUTTON + 10;
+    /// A small button inside a row, it ends at `right`. Its place comes after the one of the row, so it wins.
+    fn row_button(&mut self, g: &Gfx, index: u32, right: f32, y: f32, label: &str, action: Action) {
+        let key = BUTTON + index;
         let lit = self.lit(key);
         let w = g.text_width(label, 13.0, Font::Bold) + 24.0;
         g.fill(right - w, y, w, 28.0, blend(SIDE, PANEL, lit), 14.0);
         g.outline(right - w, y, w, 28.0, blend(LINE, MINT, lit * 0.35), 1.0, 14.0, 1.0);
         g.text(right - w, y + 5.0, w, label, 13.0, Font::Bold, blend(DIM, WHITE, lit), Align::Center);
-        self.hit(g, key, right - w, y, w, 28.0, Action::Page(Page::Discord));
+        self.hit(g, key, right - w, y, w, 28.0, action);
     }
 }

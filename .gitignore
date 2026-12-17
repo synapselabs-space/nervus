@@ -1,10 +1,12 @@
 # Secret: never upload
 Lizenz-PRIVAT/
 private-key*
+*.key
 ausgestellt*.csv
 
 # Created by the build
 target/
+/dist/
 
 # Personal measurements
 errors.txt
