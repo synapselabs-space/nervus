@@ -48,7 +48,11 @@ Das testet und baut Nervus, installiert es auf deinem PC und legt eine Verknüpf
 
 ## Mitmachen
 
-Fehler gefunden oder eine Idee? Mach ein Issue auf, gern auf Deutsch. Wer am Code arbeiten will, liest zuerst [AGENTS.md](AGENTS.md) (Englisch): Aufbau und Regeln, für Menschen und KI-Assistenten.
+Fehler gefunden oder eine Idee? Mach ein Issue auf, gern auf Deutsch. Code ist als Pull Request willkommen, wir prüfen jeden, bevor er reinkommt. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md), Aufbau und Regeln in [AGENTS.md](AGENTS.md) (beide Englisch).
+
+## Lizenz
+
+Nervus ist freie Software unter der [GPL-3.0](LICENSE): benutzen, verändern und weitergeben ist erlaubt. Wer eine veränderte Version weitergibt, muss auch deren Code offenlegen. Namen und Logos von Nervus und Synapse Labs darf man nicht als eigene Marke verwenden.
 
 ## Dank
 

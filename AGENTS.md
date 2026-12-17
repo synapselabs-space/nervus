@@ -12,7 +12,7 @@ Since version 2.0 everything is native Rust: no browser, no Python, no graphics 
 
 - The maintainers are not programmers. Answer in their language (usually German), short and without jargon. Make technical decisions yourself and give the reason in one sentence.
 - Commit and push only when a maintainer asks for it.
-- **Publishing a release, changing the visibility of the repository or choosing the licence is never your decision.**
+- **Publishing a release, changing the visibility of the repository or the licence is never your decision.**
 - Say honestly what was not tested.
 
 ## What must never happen
@@ -117,12 +117,13 @@ Something is done when the tests pass, the pictures look right and it was tried 
 ## Git
 
 - Commit messages in English.
+- Contributions from outside arrive as pull requests (`CONTRIBUTING.md`). Only a maintainer accepts them, never an AI on its own. The code is under GPL-3.0, so new libraries need a compatible licence.
 - The version is raised in `app/nervus/Cargo.toml`, `app/core/Cargo.toml` and `app/nervus/assets/nervus.rc` (four entries) together. The app reads it from `Cargo.toml`.
 
 ## Open points
 
 - Installer with automatic updates, built on GitHub. A template for the Microsoft Store is in the history (`store/AppxManifest.xml` in `a903aad`).
-- Licence. Until there is one, nobody else may use the code.
+- When the repository becomes public: protect `main` on GitHub, so changes only arrive through reviewed pull requests.
 - Windows 10 was never tried. The icon font falls back to the older one there.
 - The program is not signed, so Windows warns on other PCs at the first start.
 

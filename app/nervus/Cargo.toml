@@ -1,6 +1,7 @@
 [package]
 name = "nervus"
 version = "2.0.0"
+license = "GPL-3.0-only"
 edition = "2024"
 description = "Connection monitor by Synapse Labs"
 

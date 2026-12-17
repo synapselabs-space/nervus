@@ -62,7 +62,11 @@ This tests and builds Nervus, installs it for your user and puts a shortcut on y
 
 ## Contributing
 
-Found a bug or have an idea? Open an issue. If you want to change code, read [AGENTS.md](AGENTS.md) first: it explains the structure and the rules, for people and for AI assistants.
+Found a bug or have an idea? Open an issue. Code is welcome as a pull request, we review each one before it gets in. [CONTRIBUTING.md](CONTRIBUTING.md) shows how, [AGENTS.md](AGENTS.md) explains the structure and the rules.
+
+## Licence
+
+Nervus is free software under the [GPL-3.0](LICENSE): use it, change it, share it. If you pass on a changed version, its code has to be open too. The licence does not allow you to use the names and logos of Nervus and Synapse Labs as your own brand.
 
 ## Credits
 
