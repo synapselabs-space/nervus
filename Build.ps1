@@ -7,7 +7,7 @@ $work=Join-Path $out 'work'
 if(Test-Path $work){Remove-Item $work -Recurse -Force}
 $setup="$work\$($brand.name)-$($brand.version)"; $app="$setup\app"
 New-Item -ItemType Directory $app -Force | Out-Null
-foreach($f in 'nervus.pyw','games.py','lang.py','licensing.py','report.py','shortcut_id.py','brand.json','app.ico','logo.png','synapse.png','Manrope.ttf','Manrope-OFL.txt'){Copy-Item "$here\src\$f" $app}
+foreach($f in 'nervus.pyw','games.py','discord.py','lang.py','licensing.py','report.py','shortcut_id.py','brand.json','app.ico','logo.png','synapse.png','Manrope.ttf','Manrope-OFL.txt'){Copy-Item "$here\src\$f" $app}
 $python=if(Test-Path "$here\runtime"){"$here\runtime"}else{"$here\..\v3\runtime"}; Copy-Item $python $app -Recurse
 Copy-Item "$here\installer\Uninstall.ps1" $app
 Copy-Item "$here\installer\Install.cmd","$here\installer\Install.ps1" $setup
@@ -39,7 +39,7 @@ if($make){
  & $make.FullName pack /o /d $store /p "$out\$($brand.name)-$($brand.version).msix" | Select-Object -Last 4
  if($LASTEXITCODE){throw 'Store-Paket fehlgeschlagen'}
 }else{Write-Warning 'makeappx fehlt, Store-Paket uebersprungen.'}
-foreach($k in 'donate_url','buy_url','privacy_url','imprint_url','update_url'){if(!$brand.$k){Write-Warning "brand.json: $k ist noch leer"}}
+foreach($k in 'donate_url','buy_url','privacy_url','imprint_url','update_url','discord_id'){if(!$brand.$k){Write-Warning "brand.json: $k ist noch leer"}}
 if($Publisher -eq 'CN=PLACEHOLDER'){Write-Warning 'Store-Kennung ist noch ein Platzhalter (Partner Center).'}
 Remove-Item $work -Recurse -Force
 Get-ChildItem $out -File | Select-Object Name,@{n='MB';e={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize

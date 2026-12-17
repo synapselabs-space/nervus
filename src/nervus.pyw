@@ -27,7 +27,7 @@ api(u,'WindowFromPoint',P,W.POINT)
 u.GetShellWindow.restype=P
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
-import games,lang,licensing
+import games,lang,licensing,discord
 brand=json.loads((root/'brand.json').read_text(encoding='utf-8-sig'))
 NAME=brand['name'];APPID=brand['id']
 test='--test' in sys.argv
@@ -243,9 +243,9 @@ if k.GetLastError()==183:
  old=u.FindWindowW(name,None)
  if old:u.PostMessageW(P(old),0x8101,0,0)
  sys.exit()
-settings={'alerts':True,'limits':[0,90,5,6],'keys':False,'mouse':False,'apps':False,'games':False,'wifi':25,'studio':True,'lang':'en','ready':False}
+settings={'alerts':True,'limits':[0,90,5,6],'keys':False,'mouse':False,'apps':False,'games':False,'wifi':25,'studio':True,'lang':'en','ready':False,'discord':False,'rich_timer':True,'rich_button':True}
 settings.update(load(cfg,{}))
-if test:settings.update(keys=True,mouse=True,apps=True,games=True,ready=True,lang='en' if '--english' in sys.argv else 'de')
+if test:brand['discord_id']='1';settings.update(discord=True,keys=True,mouse=True,apps=True,games=True,ready=True,lang='en' if '--english' in sys.argv else 'de')
 def set_language():
  global german
  german=settings['lang']=='de' or settings['lang']!='en' and system_german
@@ -583,6 +583,75 @@ def check_update():
   if part(info['version'])>part(brand['version']) and urlparse(info['url']).scheme=='https' and urlparse(info['url']).hostname==urlparse(brand['update_url']).hostname:
    update_info=str(info['version'])[:20],info['url']
  except Exception:pass
+# Discord shows a card in the user's profile, only if the switch is on. The user picks the values and
+# the line they appear in. Addresses, provider, network and device names are never part of it.
+rich=discord.Presence(brand.get('discord_id',''));rich_job=None;next_rich=0.;rich_sent=-9.;opened=int(time.time())
+RICH=[('game','Aktuelles Spiel',1),('ping','Ping',1),('loss','Paketverlust',1),('status','Verbindungsstatus',2),('link','Anschluss',2),('spikes','Ping-Spitzen im Spiel',0),
+ ('awake','PC-Laufzeit',0),('keys','Tastendrücke',0),('topkey','Häufigste Taste',0),('clicks','Mausklicks',0),('travel','Mausstrecke',0),('topapp','Meistgenutzte App',0),('traffic','Übertragen',0),('outages','Störungen',0)]
+TOTALS=('awake','keys','topkey','clicks','travel','topapp','traffic','outages')
+def rich_place(key):
+ "0 hidden, 1 or 2 for the line."
+ value=settings.get('rich',{}).get(key) if isinstance(settings.get('rich'),dict) else None
+ return value if value in (0,1,2) else next(n for k,_,n in RICH if k==key)
+def rich_period():return settings.get('rich_period') if settings.get('rich_period') in range(4) else 3
+def rich_playing():return tracker.current if settings['games'] and tracker.current and awake()-tracker.seen<30 else None
+def rich_values():
+ "Text for every value that can be shown right now."
+ now=awake();out={};play=rich_playing()
+ if play:out['game']=play['game'][:60];out['spikes']='Keine Spitzen' if not play['spikes'] else '1 Spitze' if play['spikes']==1 else num(play['spikes'])+' Spitzen'
+ recent=[v for t,v,_ in samples if now-t<30 and v>=0]
+ if samples:
+  out['ping']='Ping '+(ms(round(sum(recent)/len(recent))) if recent else '–')
+  out['loss']=dec(f'{loss:.0f}' if loss>=10 or not round(loss,1) else f'{loss:.1f}')+' % Verlust'
+ out['status']=status
+ if link[2]>0:out['link']=T(link[0])+' '+rate(link[2])
+ row=aggregate(rich_period())
+ if row['awake']>=60:out['awake']='PC '+(f"{int(row['awake'])//3600} h" if row['awake']>=36000 else f"{int(row['awake'])//3600} h {int(row['awake'])//60%60} min" if row['awake']>=3600 else f"{int(row['awake'])//60} min")
+ if row['keys']:out['keys']=num(row['keys'].total())+' Tastendrücke';out['topkey']='Häufigste Taste '+T(keyname(row['keys'].most_common(1)[0][0]))
+ if row['clicks'].total():out['clicks']=num(row['clicks'].total())+' Klicks'
+ if row['travel']:out['travel']='Maus '+meters(row)
+ if row['apps']:out['topapp']='Meistens in '+row['apps'].most_common(1)[0][0][:40]
+ if row['down']+row['up']:out['traffic']=bytestr(row['down']+row['up'])+' übertragen'
+ out['outages']=num(row['episodes'])+(' Störung' if row['episodes']==1 else ' Störungen')
+ return {k:T(v) for k,v in out.items()}
+def rich_groups(n,values):
+ groups=[]
+ for key,_,_ in RICH:
+  if rich_place(key)!=n or key not in values:continue
+  if groups and len('  ·  '.join([values[k] for k in groups[-1]]+[values[key]]))<=40 and (key in TOTALS)==(groups[-1][0] in TOTALS):groups[-1].append(key)
+  else:groups.append([key])
+ return groups
+def rich_line(n,values):
+ "What does not fit next to each other takes turns, every 15 seconds."
+ groups=rich_groups(n,values)
+ if not groups:return ''
+ group=groups[int(awake()//15)%len(groups)];parts=[values[k] for k in group]
+ if group[0] in TOTALS:parts.append(T(names[rich_period()]))
+ return '  ·  '.join(parts)[:128]
+def rich_card():
+ play=rich_playing();values=rich_values()
+ lines=[T('Messung pausiert')] if paused else [t for t in (rich_line(1,values),rich_line(2,values)) if t]
+ mood='paused' if paused else 'good' if not samples or status in ('Verbindung stabil','Internet erreichbar','Ein Ziel ohne Antwort') else 'warn'
+ card={'type':3,'assets':{'large_image':'nervus','large_text':NAME+' · Made by Synapse Labs','small_image':mood,'small_text':T('Pausiert' if paused else status)}}
+ if lines:card.update(details=lines[0],status_display_type=2)
+ if len(lines)>1:card['state']=lines[1]
+ if settings['rich_timer']:card['timestamps']={'start':int(time.mktime(time.strptime(play['start'],'%Y-%m-%d %H:%M:%S'))) if play and rich_place('game') else opened}
+ if settings['rich_button']:card['buttons']=[{'label':T(NAME+' holen')[:32],'url':brand['website']}]
+ return card
+def rich_state():
+ if not brand.get('discord_id'):return 'Bald verfügbar'
+ return 'Ausgeschaltet' if not settings['discord'] else 'Verbunden' if rich.connected else 'Wartet auf Discord'
+def rich_soon():
+ "A changed choice shows up quickly, but never more than five times in 20 seconds."
+ global next_rich
+ next_rich=max(awake(),rich_sent+4.2)
+def rich_step(now):
+ # Discord allows five updates in 20 seconds, one every 15 is plenty.
+ global rich_job,next_rich,rich_sent
+ if not brand.get('discord_id') or now<next_rich or rich_job and not rich_job.done():return
+ want=settings['discord']
+ if want or rich.file:rich_job=pool.submit(rich.update,rich_card() if want else None);rich_sent=now
+ next_rich=(now//15+1)*15+.2
 def tick():
  global next_ping,job,last_save,next_update
  rollover();tick_time();now=awake()
@@ -590,8 +659,9 @@ def tick():
  if job and job.done():collect()
  if not paused and not job and now>=next_ping:
   job=pool.submit(measure);next_ping=now+1.95;u.SetTimer(P(hwnd),2,125,None)
+ if not test:rich_step(now)
  if brand['update_url'] and not packaged and not test and now>=next_update:next_update=now+86400;pool.submit(check_update)
- if visible() and not paused and page in (0,1,2,4,6) and not motion:refresh()
+ if visible() and not paused and page in (0,1,2,4,6,9) and not motion:refresh()
 
 
 # Synapse Labs desktop components. All dimensions in logical pixels.
@@ -620,7 +690,7 @@ def arrange():
  RAIL=206 if LW>=1000 else 64
  MARGIN=24 if LW-RAIL>=600 else 14
  CW=LW-RAIL-2*MARGIN;LEFT=RAIL+MARGIN
- HEAD=154 if page not in (5,8) and CW<660 else 106
+ HEAD=154 if page not in (5,8,9) and CW<660 else 106
  FOOT=54;BH=LH-HEAD-FOOT
 def body(on):
  # GDI draws the text and GDI+ the shapes, so both need the same clip.
@@ -660,7 +730,7 @@ def end():
 def color(c):return ((c&255)<<16)|(c&65280)|(c>>16)
 fonts={};hits=[];page=0;offset=0;drag=None;staged=None;editing=None;edit=None;warning=''
 tabs=['Übersicht','Tastatur','Apps & Spiele','Netzwerk','Verlauf','Einstellungen','Maus','Berichte','Pro']
-NAV=[0]*9
+NAV=[0]*10
 WIN11=sys.getwindowsversion().build>=22000
 limits=[2500,1000,100,300,100,100000]
 labels=['LAN langsamer als','Externe Latenz ab','Paketverlust ab','Wartezeit','WLAN-Qualität unter']
@@ -1019,7 +1089,7 @@ def metrics_end():return 138 if CW>=720 else 274
 def blend(a,b,t):
  return sum(round(((a>>n)&255)*t+((b>>n)&255)*(1-t))<<n for n in (0,8,16))
 def header(title,desc):
- wide=HEAD<120;picker=page not in (5,8);pw=min(466,CW-290) if wide else min(CW,520)
+ wide=HEAD<120;picker=page not in (5,8,9);pw=min(466,CW-290) if wide else min(CW,520)
  room=CW-pw-16 if picker and wide else CW
  txt(0,23 if studio else 26,title,32 if studio else 28,WHITE,True,room)
  if studio and not desc:word(2,66,'SYNAPSE LABS   /   '+NAME.upper(),11,FAINT)
@@ -1135,6 +1205,7 @@ def rail_plan():
  block=(112 if short else 190) if full else 112 if LH<560 else 154
  pitch=min(42,(LH-top-block-14)/9)
  for j,p in enumerate((0,3,4,7,2,1,6,8,5)):NAV[p]=top+j*pitch+(11 if j>6 else 0)
+ NAV[9]=NAV[5]
  return full,short,top,block,pitch
 def side():
  global drawing_all,tip,logo_at
@@ -1166,8 +1237,8 @@ def rail():
   selected=motion[2]+(selected-motion[2])*phase
  box(x,selected,w,tall,ACCENT,tall/2 if studio else 10)
  for i,ic in enumerate((0xE80F,0xE765,0xE71D,0xE839,0xE81C,0xE713,0xE962,0xE9F9,0xE734)):
-  y=NAV[i];op=('page',i);c=MINT if page==i else WHITE if hover==op else DIM
-  if hover==op and page!=i and not motion:box(x,y,w,tall,PANEL,tall/2 if studio else 10)
+  y=NAV[i];op=('page',i);on=i==(5 if page==9 else page);c=MINT if on else WHITE if hover==op else DIM
+  if hover==op and not on and not motion:box(x,y,w,tall,PANEL,tall/2 if studio else 10)
   glyph(22 if full else 17,y+tall/2-14,ic,c,18)
   if full:txt(59,y+tall/2-12,tabs[i],15,c,True,130)
   elif hover==op and not motion:tip=x+w,y+tall/2,tabs[i]
@@ -1407,15 +1478,20 @@ def config():
  para(21,high-tail-10,hint,13,RED if warning else DIM,w-42)
  x=w+16 if two else 0;top=0 if two else high+16
  test_text=notice or 'Test auch bei einer LAN-Verbindung möglich.'
- lower=151+para(0,0,test_text,13,DIM,right_w-42,show=False);step=max(34,min(42,(high-lower-16-49)/8)) if two else 36;upper=49+8*step
+ lower=151+para(0,0,test_text,13,DIM,right_w-42,show=False);options_=[('games','Spiele-Berichte'),('apps','App-Zeiten'),('keys','Tastendrücke zählen'),('mouse','Maus zählen'),('alerts','Benachrichtigungen')]
+ options_.append(('discord','Discord-Status'))
+ options_.append(('start','Windows-Autostart'));count=len(options_)+2
+ step=max(34,min(42,(high-lower-16-49)/count)) if two else 36;upper=49+count*step
  panel(x,top,right_w,upper)
  txt(x+22,top+16,'Erfassung & System',18,WHITE,True,right_w-44)
- for i,(key,label) in enumerate([('games','Spiele-Berichte'),('apps','App-Zeiten'),('keys','Tastendrücke zählen'),('mouse','Maus zählen'),('alerts','Benachrichtigungen'),('start','Windows-Autostart')]):
+ for i,(key,label) in enumerate(options_):
   y=top+50+i*step
   if i:box(x+22,y-5,right_w-44,1,LINE,0)
   val=startup_on() if key=='start' else settings[key]
-  txt(x+22,y,label,15,WHITE,False,right_w-110);switch(x+right_w-65,y,key,val);hit(x+22,y-4,right_w-44,32,('toggle',key))
- for n,label,options in [(6,'Sprache',[('Deutsch',('lang','de'),german),('English',('lang','en'),not german)]),(7,'Design',[('Studio',('theme',1),studio),('Klassik',('theme',0),not studio)])]:
+  txt(x+22,y,label,15,WHITE,False,right_w-(206 if key=='discord' else 110));switch(x+right_w-65,y,key,val)
+  if key=='discord':chip(x+right_w-167,y,90,'Anpassen',('page',9))
+  hit(x+22,y-4,right_w-44,32,('toggle',key))
+ for n,label,options in [(count-2,'Sprache',[('Deutsch',('lang','de'),german),('English',('lang','en'),not german)]),(count-1,'Design',[('Studio',('theme',1),studio),('Klassik',('theme',0),not studio)])]:
   y=top+50+n*step
   box(x+22,y-5,right_w-44,1,LINE,0);txt(x+22,y,label,15,WHITE,False,right_w-240)
   for j,(t,op,on) in enumerate(options):chip(x+right_w-195+j*88,y,84,t,op,on)
@@ -1428,6 +1504,45 @@ def config():
  button(x+30+bw,line,bw,'Windows-Optionen',('winsettings',0))
  txt(x+22,line+45,'WLAN-Warnungen gelten nur bei WLAN.',13,DIM,False,right_w-40)
  return y+lower if two is False else max(high,y+lower)
+def richpage():
+ header('Discord-Status','Was andere in deinem Discord-Profil sehen.')
+ two=CW>=740;left=min(400,max(330,CW*.42)) if two else CW;right=CW-left-16 if two else CW
+ live=settings['discord'] and bool(brand.get('discord_id'))
+ panel(0,0,left,62);txt(22,11,'Im Profil zeigen',16,WHITE,True,left-200);txt(22,33,rich_state(),13,MINT if live and rich.connected else DIM,False,left-200)
+ switch(left-65,19,'discord',settings['discord']);hit(16,6,left-180,50,('toggle','discord'));chip(left-163,19,84,'Zurück',('page',5))
+ # The preview is built from the same card that is sent.
+ card=rich_card();top=78;button_=card.get('buttons');tall=176+(44 if button_ else 0)
+ panel(0,top,left,tall);txt(22,top+14,'Vorschau',16,WHITE,True,left-44)
+ at=top+50;gd.GdipDrawImageRect(graphics,mark,F(OX+22),F(OY+at),F(76),F(76)) if mark.value else box(22,at,76,76,MINT,17)
+ mood=card['assets']['small_image'];box(79,at+57,24,24,CARD,12);box(82,at+60,18,18,{'good':MINT,'warn':GOLD}.get(mood,DIM),9)
+ room=left-136;line=at+2;txt(114,line,NAME,15,WHITE,True,room);line+=23
+ for key in ('details','state'):
+  if key in card:big(114,line,card[key],13,DIM,room,False,9);line+=20
+ if 'timestamps' in card:
+  gone=max(0,int(time.time())-card['timestamps']['start']);glyph(108,line,0xE823,MINT,12);txt(134,line,(f'{gone//3600}:' if gone>=3600 else '')+f'{gone//60%60:02}:{gone%60:02}',13,MINT,False,room-20)
+ txt(22,at+90,'Schaltet alle 15 Sekunden um, wenn nicht alles passt.' if max(len(rich_groups(n,rich_values())) for n in (1,2))>1 else '',12,FAINT,False,left-44)
+ if button_:panel(22,top+tall-56,left-44,36,9,PANEL,LINE);txt(22,top+tall-49,button_[0]['label'],14,WHITE,True,left-44,1)
+ low=top+tall+16;panel(0,low,left,162);txt(22,low+14,'Statistiken zeigen für',15,WHITE,True,left-44)
+ w=(left-44-18)/4.5
+ for i,t in enumerate(('Heute','Woche','Monat','Insgesamt')):chip(22+i*(w+6),low+42,w*1.5 if i==3 else w,t,('richperiod',i),rich_period()==i)
+ for i,(key,label) in enumerate((('rich_timer','Laufzeit anzeigen'),('rich_button','Knopf zu unserer Webseite'))):
+  y=low+84+i*36;box(22,y-5,left-44,1,LINE,0);txt(22,y,label,14,WHITE,False,left-110);switch(left-65,y,key,settings[key]);hit(22,y-4,left-44,32,('toggle',key))
+ low+=162
+ # One row per value: hidden, first or second line
+ x=left+16 if two else 0;y0=0 if two else low+16;values=rich_values();count=len(RICH)
+ note_='Das Dreieck heißt: Dafür ist die Erfassung in den Einstellungen aus. IP-Adresse, Anbieter und Gerätenamen werden nie gesendet.';size=para(0,0,note_,13,DIM,right-8,show=False)
+ step=max(35,min(44,(max(low,BH)-74-size)/count)) if two else 37;high=58+count*step
+ panel(x,y0,right,high);txt(x+22,y0+14,'Was wird angezeigt?',16,WHITE,True,right-44)
+ w=min(72,(right-44-126)/3)
+ for i,(key,label,_) in enumerate(RICH):
+  y=y0+50+i*step;place=rich_place(key);at=x+right-22-3*w-8
+  if i:box(x+22,y-(step-25)/2,right-44,1,LINE,0)
+  off=key in ('keys','topkey') and not settings['keys'] or key in ('clicks','travel') and not settings['mouse'] or key=='topapp' and not settings['apps'] or key in ('game','spikes') and not settings['games']
+  big(x+22,y+1,label,14,WHITE if place and key in values else DIM,at-x-32-(22 if off else 0),False,10)
+  if off:glyph(at-34,y-1,0xE7BA,GOLD if place else FAINT,13)
+  for j,t in enumerate(('Aus','Zeile 1','Zeile 2')):chip(at+j*(w+4),y,w,t,('rich',(key,j)),place==j)
+ hint=y0+high+12;para(x+4,hint,note_,13,DIM,right-8)
+ return max(low,hint+size+4)
 report_state='';report_ok=True
 def report_worker(first,last,de):
  import report
@@ -1618,7 +1733,7 @@ def draw():
    gd.GdipGraphicsClear(graphics,D(0xff000000|BG))
    if settings['ready']:
     side();origin(LEFT,0);footer()
-    height=(overview,ranking,ranking,netstats,history,config,mousepage,reports,propage)[page]()
+    height=(overview,ranking,ranking,netstats,history,config,mousepage,reports,propage,richpage)[page]()
    else:height=setup_page()
    body(False)
    scroll_max=max(0.,height-BH) if height-BH>=1 else 0.
@@ -1718,6 +1833,8 @@ def action(code,i,x):
  if code=='period':
   period=i;settings['period']=i;offset=0;save(cfg,settings)
  if code=='chart':chart_mode=i
+ if code=='rich':settings['rich']={**{k:rich_place(k) for k,_,_ in RICH},i[0]:i[1]};save(cfg,settings);rich_soon()
+ if code=='richperiod':settings['rich_period']=i;save(cfg,settings);rich_soon()
  if code=='lang':settings['lang']=i;set_language();save(cfg,settings);tray()
  if code=='link':
   target=brand.get(i) or brand['website']
@@ -1759,6 +1876,7 @@ def action(code,i,x):
   else:
    settings[i]=not settings[i];sync_device();save(cfg,settings);tray()
    if i=='alerts':last_notice.clear()
+   if i in ('discord','rich_timer','rich_button'):rich_soon()
  refresh()
 def popup():
  menu=P(u.CreatePopupMenu())
@@ -2145,9 +2263,9 @@ if test:
     palette()
     for pro in (False,True):
      if pro and not licence:continue
-     for page in range(10):
-      settings['ready']=page<9;page=min(page,8);scroll=0.;offset=0;draw()
-      tag=f'{target_w}x{target_h}-{page if settings["ready"] else 9}'
+     for item in range(11):
+      settings['ready']=item!=9;page=9 if item==10 else min(item,8);scroll=0.;offset=0;draw()
+      tag=f'{target_w}x{target_h}-{item}'
       inspect(tag+(' klassisch' if not studio else '')+(' pro' if pro else ''))
       if studio and not pro and (f'{target_w}x{target_h}' in shots.split(',')):
        snap(tag)
@@ -2168,7 +2286,7 @@ if test:
    if scroll_max:
     wheel(1);assert scroll>0;wheel(-9);assert scroll==0
     draw();mouse=LW-6,LH-FOOT-1;action('bar',0,mouse[0]);assert scroll>=scroll_max-1 and drag=='bar';drop();assert drag is None;scroll=0.
-   draw();assert {i for *_,(code,i) in hits if code=='page'}>=set(range(9))
+   draw();assert {i for *_,(code,i) in hits if code=='page'}>=set(range(9));page=9;draw();assert sum(op[0]=='rich' for *_,op in hits)>=9 or scroll_max;page=5;draw()
    for item in range(9):
     hover=('page',item);draw()
    if RAIL<100:assert tip;inspect('tip')
@@ -2187,6 +2305,33 @@ if test:
   print('LAYOUT',checked,'views,',len(faults),'faults')
   for f in sorted(faults):print('  ',*f)
   u.ReleaseDC(P(hwnd),target)
+ # The Discord card: plain, in a game and paused. No device name ever appears.
+ samples.clear();card=rich_card();assert 'state' not in card and len(card['details'])>1
+ link=('LAN','Realtek Gaming',1000,None,0,0);status='Verbindung stabil';loss=0
+ samples.extend((awake()-2*i,15,1) for i in range(9,-1,-1));card=rich_card()
+ assert card['details']==('Ping 15 ms  ·  0 % Verlust' if german else 'Ping 15 ms  ·  0 % loss'),card
+ assert card['state']==('Verbindung stabil  ·  LAN 1 Gbit/s' if german else 'Connection stable  ·  LAN 1 Gbit/s'),card
+ settings['games']=True;settings['rich']={'spikes':2,'link':0}
+ for i in range(5):tracker.sample(awake()-8+2*i,stamp(),'Roblox','LAN',15,1,0,0,0,2)
+ card=rich_card();assert card['details'].startswith('Roblox  ·  Ping 15 ms') and card['state'].endswith('Keine Spitzen' if german else 'No spikes') and 'Realtek' not in str(card),card
+ loss=3.25;status='Hohe Latenz';tracker.current['spikes']=4;card=rich_card();assert card['assets']['small_image']=='warn' and card['state'].endswith('4 Spitzen' if german else '4 spikes') and ('3,2 %' if german else '3.2 %') in card['details'],card
+ settings['games']=False;assert 'Roblox' not in str(rich_card())
+ paused=True;assert rich_card()['assets']['small_image']=='paused' and 'state' not in rich_card();paused=False;tracker.current=None
+ # Own choice: statistics only, a single line, nothing at all
+ for key,*_ in RICH:action('rich',(key,0),0)
+ card=rich_card();assert 'details' not in card and 'state' not in card and 'status_display_type' not in card
+ action('rich',('keys',2),0);card=rich_card();assert card['details'].endswith(T('Insgesamt')) and ('Tastendrücke' if german else 'key presses') in card['details'],card
+ action('richperiod',0,0);assert rich_card()['details'].endswith(T('Heute'))
+ action('toggle','rich_button',0);action('toggle','rich_timer',0);card=rich_card();assert 'buttons' not in card and 'timestamps' not in card
+ for key,*_ in RICH:action('rich',(key,1),0)
+ real=awake;turns=set()
+ for i in range(8):
+  awake=lambda shift=i*15:real()+shift
+  turns.add(rich_card()['details'])
+ awake=real;assert 3<=len(turns)<=8 and all(2<=len(t)<=128 for t in turns),turns;print('Discord',sorted(turns))
+ assert len({k for k in rich_values()})>=12,rich_values().keys()
+ for bad in (None,[],{'ping':7}):settings['rich']=bad;rich_card()
+ settings['rich']={};settings['rich_period']=3;print('FEHLT',sorted(lang.missing))
  print('OK',measure(),len(hits),len(keys),[aggregate(p)['awake'] for p in range(4)]);sys.exit()
 persist();tray();sync_device()
 C.windll.wtsapi32.WTSRegisterSessionNotification(P(hwnd),0)
@@ -2204,4 +2349,4 @@ while u.GetMessageW(ref(m),None,0,0)>0:
  u.TranslateMessage(ref(m));u.DispatchMessageW(ref(m))
 tick_time();persist()
 if tracker.finish():save_sessions()
-pool.shutdown(wait=True)
+pool.shutdown(wait=True);rich.close()

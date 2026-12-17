@@ -32,6 +32,20 @@ Der erste Befehl baut die App nach `dist`, der zweite installiert oder aktualisi
 ## Animationen
 Die Wellen auf der Übersicht und die Startanimation sind in `src\nervus.pyw` gezeichnet (`waves`, `splash_draw`), es gibt keine Videodateien. Die Wellen laufen nur, wenn man sie sieht. Sind in Windows die Animationseffekte ausgeschaltet, bleiben beide aus.
 
+Ein fertiges Loop-Video der Wellen liegt in `Vorschau\Nervus-Waves-Loop-1080p.mp4` (20 Sekunden, ohne Schnittstelle).
+
+## Discord-Status
+Nervus kann im Discord-Profil zeigen, wie die Verbindung läuft. Der Schalter ist am Anfang aus. Unter Einstellungen > Discord-Status > Anpassen wählt man für jeden Wert Aus, Zeile 1 oder Zeile 2: Spiel, Ping, Paketverlust, Laufzeit, Tastendrücke, häufigste Taste, Mausklicks und mehr. IP-Adresse, Anbieter und Gerätenamen werden nie gesendet. Der Code steht in `src\discord.py`.
+
+Einmal einrichten:
+
+1. Auf https://discord.com/developers/applications eine Anwendung mit dem Namen „Nervus“ anlegen.
+2. Unter „Rich Presence“ die vier Bilder aus `Logo\Discord` hochladen. Die Namen müssen `nervus`, `good`, `warn` und `paused` bleiben.
+3. Unter „General Information“ die „Application ID“ kopieren und in `src\brand.json` bei `discord_id` eintragen. Sie ist nicht geheim.
+4. Neu bauen und installieren.
+
+Solange `discord_id` leer ist, steht in der App „Bald verfügbar“ und es wird nichts gesendet.
+
 ## Links eintragen
 Alles steht in `src\brand.json`. Links müssen mit `https://` anfangen.
 
@@ -41,6 +55,7 @@ Alles steht in `src\brand.json`. Links müssen mit `https://` anfangen.
 | `buy_url` | Knopf „Pro holen“. Leer: zeigt „Der Verkauf startet bald“. |
 | `privacy_url`, `imprint_url` | Datenschutz und Impressum. Die Knöpfe erscheinen erst mit Link. |
 | `update_url` | Kleine Datei auf unserer Webseite, siehe unten. Leer: keine Update-Suche. |
+| `discord_id` | Kennung für den Discord-Status, siehe oben. |
 | `version` | Vor jeder neuen Ausgabe erhöhen. |
 | `public_key` | Nicht ändern. Sonst gelten alle verkauften Schlüssel nicht mehr. |
 
@@ -63,7 +78,7 @@ Nach dem Anlegen der App im Partner Center die Werte von der Seite „Produktide
 `update_url` zeigt auf eine Datei mit diesem Inhalt. Beide Adressen müssen auf derselben Domain liegen:
 
 ```json
-{"version": "1.2.1", "url": "https://synapselabs.studio/nervus"}
+{"version": "1.3.1", "url": "https://synapselabs.studio/nervus"}
 ```
 
 Die App zeigt dann unten rechts einen Hinweis. Sie lädt nichts von selbst herunter.
