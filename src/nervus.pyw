@@ -23,6 +23,7 @@ api(u,'SetWindowTextW',I,P,S)
 api(u,'GetWindowTextW',I,P,S,I)
 api(u,'AppendMenuW',I,P,I,U,S)
 api(sh,'Shell_NotifyIconW',I,D,P)
+api(u,'WindowFromPoint',P,W.POINT)
 u.GetShellWindow.restype=P
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
@@ -41,7 +42,7 @@ _n=D(0);packaged=k.GetCurrentPackageFullName(ref(_n),None)==122
 if not packaged:sh.SetCurrentProcessExplicitAppUserModelID(S(APPID))
 k.GetUserDefaultUILanguage.restype=W.WORD
 system_german=k.GetUserDefaultUILanguage()&1023==7
-german=system_german
+german=False
 def T(s):return s if german else lang.english(s)
 def dec(s):return s.replace('.',',') if german else s
 def log():
@@ -242,7 +243,7 @@ if k.GetLastError()==183:
  old=u.FindWindowW(name,None)
  if old:u.PostMessageW(P(old),0x8101,0,0)
  sys.exit()
-settings={'alerts':True,'limits':[0,90,5,6],'keys':False,'mouse':False,'apps':False,'games':False,'wifi':25,'studio':True,'lang':'auto','ready':False}
+settings={'alerts':True,'limits':[0,90,5,6],'keys':False,'mouse':False,'apps':False,'games':False,'wifi':25,'studio':True,'lang':'en','ready':False}
 settings.update(load(cfg,{}))
 if test:settings.update(keys=True,mouse=True,apps=True,games=True,ready=True,lang='en' if '--english' in sys.argv else 'de')
 def set_language():
@@ -694,36 +695,65 @@ def word(x,y,text,size,ink=0xA1B3B0):
  g.SelectObject(dc,P(fonts[key]));g.SetTextColor(dc,color(ink))
  rect=W.RECT(px(x+OX),px(y+OY),px(x+OX+500),px(y+OY+size+9))
  u.DrawTextW(dc,T(text),-1,ref(rect),0x824)
-def dashboard():
- header('Übersicht','')
- two=CW>=680;n=4 if CW>=700 else 2;stats=86 if n==4 else 168
- extra=BH-(178+14+stats+10+(190 if two else 394)+16+48)
- if extra<0:hh=max(150,178+extra) if extra>=-28 else 178;ph=190
- else:hh=178+min(110,extra*.35);ph=min(390,190+(extra-(hh-178))/(1 if two else 2))
- # A static contour pattern, independent of the measured network plot.
- panel(0,0,CW,hh,22,0x121F1D,0x2D4740)
+# The contour waves are decoration, independent of the measured network plot.
+wave_t=0.;wave_at=0.;waving=False;hero_h=178;backdrop=None
+def calm():
+ "Windows setting 'Animation effects' is off."
+ enabled=I(1)
+ return bool(u.SystemParametersInfoW(0x1042,0,ref(enabled),0) and not enabled.value)
+def wave_step():
+ global wave_t,wave_at
+ now=time.perf_counter();wave_t+=min(.1,max(0.,now-wave_at));wave_at=now
+def waves(x,span,mid,grow,lines,inks,width=.9):
+ # Smooth curves need few points, so a frame stays cheap.
+ n=max(8,min(20,round(span/34)));step=1/n;third=step/3;sin=math.sin;cos=math.cos
+ swell=1+.10*sin(wave_t*.43)
+ for i in range(lines):
+  t=i/(lines-1);a=t*3.1-1.6-wave_t*.62;b=-2.1*t+wave_t*.37;low=mid+((t-.5)*60+4)*grow;pts=[]
+  for j in range(n+1):
+   f=j*step;p=f*8.6+a;q=f*13.4+b;r=12+f*35;sp=sin(p)*swell
+   y=low+(sp*r+cos(q)*13)*grow;d=(cos(p)*swell*8.6*r+35*sp-174.2*sin(q))*grow*third
+   if j:pts+=(x+(f-third)*span+OX,y-d+OY)
+   pts+=(x+f*span+OX,y+OY)
+   if j<n:pts+=(x+(f+third)*span+OX,y+d+OY)
+  gd.GdipDrawBeziers(graphics,pen(inks[i],width),(F*len(pts))(*pts),len(pts)//2)
+wave_inks=[]
+def drop_backdrop():
+ global backdrop
+ if backdrop:
+  handle,image,original,*_=backdrop;g.SelectObject(handle,P(original));g.DeleteObject(P(image));g.DeleteDC(handle);backdrop=None
+def hero(hh,fresh=True):
+ "The card with the live ping. Between full draws only the waves and the text are renewed."
+ global hero_h,backdrop,wave_inks
+ hero_h=hh;a,b,w,h=px(OX),px(OY),px(CW)+2,px(hh)+2
+ if fresh:
+  panel(0,0,CW,hh,22,0x121F1D,0x2D4740)
+ else:g.BitBlt(dc,a,b,w,h,backdrop[0],0,0,0xCC0020)
  p=P();gd.GdipCreatePath(0,ref(p))
- for a,b,angle in ((2,2,180),(CW-42,2,270),(CW-42,hh-42,0),(2,hh-42,90)):
-  gd.GdipAddPathArc(p,F(OX+a),F(OY+b),F(40),F(40),F(angle),F(90))
+ for x,y,angle in ((2,2,180),(CW-42,2,270),(CW-42,hh-42,0),(2,hh-42,90)):
+  gd.GdipAddPathArc(p,F(OX+x),F(OY+y),F(40),F(40),F(angle),F(90))
  gd.GdipClosePathFigure(p);gd.GdipSetClipPath(graphics,p,1)
- gd.GdipDeletePath(p)
- halo=P();path=P();grow=hh/178
- gd.GdipCreatePath(0,ref(path));gd.GdipAddPathEllipse(path,F(OX+CW*.405),F(OY+hh/2-172*grow),F(CW*.754),F(344*grow))
- gd.GdipCreatePathGradientFromPath(path,ref(halo))
- gd.GdipSetPathGradientCenterColor(halo,D(0xff20463f))
- rim=D(0xff121f1d);one=I(1)
- gd.GdipSetPathGradientSurroundColorsWithCount(halo,ref(rim),ref(one))
- gd.GdipFillPath(graphics,halo,path)
- gd.GdipDeleteBrush(halo);gd.GdipDeletePath(path)
- start=CW*(.367 if CW>=560 else .46);span=CW-start+20;count=round(min(220,max(70,span/5)))
- for i in range(40):
-  t=i/39
-  pts=[]
-  for j in range(count+1):
-   f=j/count
-   y=hh/2+((t-.5)*60+4+math.sin(f*8.6+t*3.1-1.6)*(12+f*35)+math.cos(f*13.4-2.1*t)*13)*grow
-   pts.append((start+f*span,y))
-  ln(pts,blend(0x77F1C7,0x132620,.09+.70*(1-t)**2),.9)
+ gd.GdipDeletePath(p);grow=hh/178
+ if fresh:
+  halo=P();path=P()
+  gd.GdipCreatePath(0,ref(path));gd.GdipAddPathEllipse(path,F(OX+CW*.405),F(OY+hh/2-172*grow),F(CW*.754),F(344*grow))
+  gd.GdipCreatePathGradientFromPath(path,ref(halo))
+  gd.GdipSetPathGradientCenterColor(halo,D(0xff20463f))
+  rim=D(0xff121f1d);one=I(1)
+  gd.GdipSetPathGradientSurroundColorsWithCount(halo,ref(rim),ref(one))
+  gd.GdipFillPath(graphics,halo,path)
+  gd.GdipDeleteBrush(halo);gd.GdipDeletePath(path)
+  if not test:
+   if backdrop and backdrop[3:]!=(w,h):drop_backdrop()
+   if not backdrop:
+    from struct import pack
+    handle=P(g.CreateCompatibleDC(dc));ptr=P();image=api(g,'CreateDIBSection',P,P,P,D,P,P,D)(dc,pack('<IiiHHIIiiII',40,w,-h,1,32,0,0,0,0,0,0),0,ref(ptr),None,0)
+    if handle and image:backdrop=handle,image,g.SelectObject(handle,P(image)),w,h
+   if backdrop:gd.GdipFlush(graphics,1);g.BitBlt(backdrop[0],0,0,w,h,dc,a,b,0xCC0020)
+ if waving:wave_step()
+ if not wave_inks:wave_inks=[blend(0x77F1C7,0x132620,.09+.70*(1-i/39)**2) for i in range(40)]
+ start=CW*(.367 if CW>=560 else .46);span=CW-start+20
+ waves(start,span,hh/2,grow,40,wave_inks)
  # Feather the left edge with a local gradient.
  patch=P();fade=span*.33
  point1=(F*2)(OX+start-5,OY);point2=(F*2)(OX+start+fade,OY)
@@ -736,6 +766,133 @@ def dashboard():
  box(21,25+lift,7,7,tone,3.5);word(37,18+lift,'LIVE-LATENZ' if method=='TCP' else 'LIVE-PING',12,tone)
  txt(18,43+lift,ms(net) if not paused else '–',51,WHITE,True,min(368,CW-30))
  txt(22,123+lift,('Pausiert' if paused else status)+'    ·    Router '+ms(router),14,DIM,False,min(400,CW-40))
+ return tone
+def uncovered():
+ "True if at least a part of the card can be seen."
+ for f in (.3,.6,.95):
+  y=min(LH-FOOT-4,max(HEAD+4,HEAD-scroll+hero_h*f));pt=W.POINT(px(LEFT+CW*f),px(y));u.ClientToScreen(P(hwnd),ref(pt))
+  if u.WindowFromPoint(pt)==hwnd:return True
+ return False
+def wave_start():
+ "Every full draw of the overview restarts the clock if it is not running."
+ global waving,wave_at
+ if waving or test or page or paused or locked or not settings['ready'] or not backdrop or not visible() or calm() or not uncovered():return
+ waving=True;wave_at=time.perf_counter();u.SetTimer(P(hwnd),4,30,None)
+def wave_stop():
+ global waving
+ if waving:u.KillTimer(P(hwnd),4);waving=False
+def wave_frame():
+ if page or paused or locked or not dc or not backdrop or not settings['ready'] or not visible() or scroll>=hero_h or not uncovered():wave_stop();return
+ if motion or splash:return
+ begin();body(True)
+ try:hero(hero_h,False);a=px(OX);b=px(OY)
+ finally:
+  body(False)
+  if tip:bubble()
+  end()
+ top=max(b,px(HEAD));low=min(b+px(hero_h)+2,px(LH-FOOT))
+ target=P(u.GetDC(P(hwnd)))
+ g.BitBlt(target,a,top,px(CW)+2,low-top,dc,a,top,0xCC0020);u.ReleaseDC(P(hwnd),target)
+
+# Opening animation, drawn from the shapes of the logo: the tile appears, the two bars grow,
+# the synapse connects and fires, then the logo moves to its place in the window.
+splash=None;logo_at=(23,31,36,0)
+FIRE=.72;LEAVE=1.42;DONE=1.95
+def ease(e,a,b):
+ "0 to 1 between two moments, soft at the end."
+ n=max(0.,min(1.,(e-a)/(b-a)));return 1-(1-n)**3
+def glide(e,a,b):
+ n=max(0.,min(1.,(e-a)/(b-a)));return n*n*n*(n*(6*n-15)+10)
+def rounded(x,y,w,h,r):
+ p=P();gd.GdipCreatePath(0,ref(p));d=min(w,h,2*r)
+ if d>0:
+  for a,t,angle in ((x,y,180),(x+w-d,y,270),(x+w-d,y+h-d,0),(x,y+h-d,90)):gd.GdipAddPathArc(p,F(a),F(t),F(d),F(d),F(angle),F(90))
+  gd.GdipClosePathFigure(p)
+ return p
+def emblem(cx,cy,size,opacity=1.,left=1.,right=1.,node=1.,link=1.):
+ "The logo in its own 512 grid, see Logo/Nervus-Logo.svg."
+ state=D();gd.GdipSaveGraphics(graphics,ref(state));z=size/512
+ gd.GdipTranslateWorldTransform(graphics,F(cx-size/2),F(cy-size/2),0);gd.GdipScaleWorldTransform(graphics,F(z),F(z),0)
+ veil=round(255*opacity)<<24
+ def shade(k):
+  b=P();one=(F*2)(256+(60-256)/k,256+(20-256)/k);two=(F*2)(256+(450-256)/k,256+(500-256)/k)
+  gd.GdipCreateLineBrush(ref(one),ref(two),D(veil|0x2BD4B0),D(veil|0x066A7A),3,ref(b));return b
+ tile=shade(1);p=rounded(0,0,512,512,118);gd.GdipFillPath(graphics,tile,p);gd.GdipDeletePath(p);gd.GdipDeleteBrush(tile)
+ gd.GdipTranslateWorldTransform(graphics,F(256),F(256),0);gd.GdipScaleWorldTransform(graphics,F(1.08),F(1.08),0);gd.GdipTranslateWorldTransform(graphics,F(-256),F(-256),0)
+ pale=P();gd.GdipCreateSolidFill(D(0x94ffffff),ref(pale))
+ for x,y,h in ((135,396-226*left,226*left),(307,116,226*right)):
+  if h>1:p=rounded(x,y,70,h,35);gd.GdipFillPath(graphics,pale,p);gd.GdipDeletePath(p)
+ gd.GdipDeleteBrush(pale)
+ if node>0:
+  p=P();gd.GdipCreatePath(1,ref(p));r=54*node;far=243.25*link;c=170+far*.70711
+  gd.GdipAddPathEllipse(p,F(170-r),F(170-r),F(2*r),F(2*r))
+  if link>0:
+   gd.GdipAddPathEllipse(p,F(c-54),F(c-54),F(108),F(108));edge=[]
+   for j in range(13):
+    at=21.3+(far-42.6)*j/12;wide=29+254.34-math.sqrt(max(0.,254.34**2-(at-far/2)**2));edge.append((at,wide))
+   if far>60:
+    ring=edge+[(at,-wide) for at,wide in reversed(edge)]
+    flat=[v for at,wide in ring for v in (170+(at+wide)*.70711,170+(at-wide)*.70711)]
+    gd.GdipStartPathFigure(p);gd.GdipAddPathPolygon(p,(F*len(flat))(*flat),len(flat)//2)
+  # The gap around the synapse shows the tile again.
+  tile=shade(1.08);gap=P();gd.GdipCreatePen2(tile,F(30),0,ref(gap));gd.GdipSetPenLineJoin(gap,2);gd.GdipDrawPath(graphics,gap,p)
+  gd.GdipDeletePen(gap);gd.GdipDeleteBrush(tile);gd.GdipFillPath(graphics,brush(0xffffff),p);gd.GdipDeletePath(p)
+ gd.GdipRestoreGraphics(graphics,state)
+def splash_start():
+ global splash,wave_at
+ if test or calm():return
+ splash=[None,None];wave_at=time.perf_counter();u.SetTimer(P(hwnd),5,15,None)
+def splash_release():
+ if splash and splash[1]:
+  handle,image,original=splash[1];g.SelectObject(handle,P(original));g.DeleteObject(P(image));g.DeleteDC(handle);splash[1]=None
+def splash_stop():
+ global splash
+ if splash is None:return
+ u.KillTimer(P(hwnd),5);splash_release();splash=None;refresh()
+def splash_draw(e):
+ "One picture of the opening animation, e seconds after its start."
+ arrange();origin(0,0)
+ if e>=LEAVE and not splash[1]:
+  # Prepare the finished window once. Its own logo stays empty until the moving one arrives.
+  draw();origin(0,0);x,y,size,back=logo_at;begin();box(x-1,y-1,size+2,size+2,back,0);end()
+  handle=P(g.CreateCompatibleDC(dc));image=image_buffer(dc)
+  if handle and image:
+   splash[1]=handle,image,g.SelectObject(handle,P(image));g.BitBlt(handle,0,0,WIDTH,HEIGHT,dc,0,0,0xCC0020)
+ origin(0,0);begin()
+ try:
+  gd.GdipGraphicsClear(graphics,D(0xff000000|BG))
+  cx,cy=LW/2,LH/2-44;size=min(148,LH*.24)
+  # A faint signal runs through the background once the synapse fires.
+  seen=round(ease(e,FIRE,FIRE+.5)*20)/20
+  if seen:waves(-10,LW+20,cy,1+LH/1600,14,[blend(MINT,BG,seen*(.05+.17*(1-i/13)**2)) for i in range(14)],1.1)
+  for delay in (0,.16):
+   n=ease(e,FIRE+delay,FIRE+delay+.62)
+   if 0<n<1:
+    d=size*(1+.75*n);p=rounded(cx-d/2,cy-d/2,d,d,d*.23+size*.2*n);line=P()
+    gd.GdipCreatePen1(D(round(150*(1-n))<<24|MINT),F(2.4-1.6*n),0,ref(line));gd.GdipDrawPath(graphics,line,p);gd.GdipDeletePen(line);gd.GdipDeletePath(p)
+  go=glide(e,LEAVE,DONE)
+  if go and splash[1]:
+   gd.GdipFlush(graphics,1);alpha(dc,0,0,WIDTH,HEIGHT,splash[1][0],0,0,WIDTH,HEIGHT,D(round(255*ease(e,LEAVE,DONE))<<16))
+  x,y,small,_=logo_at;grow=ease(e,0,.42);kick=math.sin(math.pi*max(0.,min(1.,(e-FIRE)/.26)))*.045
+  emblem(cx+(x+small/2-cx)*go,cy+(y+small/2-cy)*go,(size+(small-size)*go)*(.72+.28*grow+kick),grow,ease(e,.16,.56),ease(e,.24,.64),ease(e,.30,.52),ease(e,.44,FIRE+.04))
+  name_=ease(e,FIRE+.02,FIRE+.36)*(1-ease(e,LEAVE-.16,LEAVE));by=ease(e,FIRE+.16,FIRE+.5)*(1-ease(e,LEAVE-.16,LEAVE))
+  if name_>.01:txt(0,cy+size/2+22+12*(1-ease(e,FIRE+.02,FIRE+.36)),NAME,40,blend(WHITE,BG,name_),True,LW,1)
+  if by>.01:txt(0,cy+size/2+78,'MADE BY SYNAPSE LABS',13,blend(DIM,BG,by),True,LW,1)
+ finally:end()
+def splash_frame(target):
+ now=time.perf_counter()
+ if splash[0] is None:splash[0]=now
+ e=now-splash[0]
+ if e>=DONE:splash_stop();return False
+ wave_step();splash_draw(e);g.BitBlt(target,0,0,WIDTH,HEIGHT,dc,0,0,0xCC0020);return True
+
+def dashboard():
+ header('Übersicht','')
+ two=CW>=680;n=4 if CW>=700 else 2;stats=86 if n==4 else 168
+ extra=BH-(178+14+stats+10+(190 if two else 394)+16+48)
+ if extra<0:hh=max(150,178+extra) if extra>=-28 else 178;ph=190
+ else:hh=178+min(110,extra*.35);ph=min(390,190+(extra-(hh-178))/(1 if two else 2))
+ tone=hero(hh)
  counted=settings['keys'] or view['keys']
  cells=[('Paketverlust',percent(view['lost'],view['sent']),0xE9D9,3),('Störungen',num(view['episodes']),0xE7BA,4),('PC-Wachzeit',duration(view['awake']),0xE823,3),
   ('Tastendrücke',num(view['keys'].total()),0xE765,1) if counted else ('Übertragen',bytestr(view['down']+view['up']),0xE8AB,3)]
@@ -900,8 +1057,7 @@ def animate(kind,item,previous):
  global motion,surface,phase
  if WIDTH*HEIGHT>4200000 and kind in ('page','theme'):clear_motion();return
  if not dc or (not visible() and '--bench' not in sys.argv) or (test and '--bench' not in sys.argv):return
- enabled=I()
- if u.SystemParametersInfoW(0x1042,0,ref(enabled),0) and not enabled.value and '--bench' not in sys.argv:return
+ if calm() and '--bench' not in sys.argv:return
  clear_motion()
  if kind in ('page','theme'):
   tmp=P(g.CreateCompatibleDC(dc));img=image_buffer(dc)
@@ -918,6 +1074,7 @@ def animate(kind,item,previous):
 alpha=api(C.windll.msimg32,'AlphaBlend',I,P,I,I,I,I,P,I,I,I,I,D)
 def frame(target):
  global phase
+ if splash and splash_frame(target):return
  if motion:
   elapsed=min(1.,(time.perf_counter()-motion[3])/motion[4])
   phase=1-(1-elapsed)**3
@@ -954,6 +1111,7 @@ def frame(target):
   draw()
   if motion:motion[5]=True
   g.BitBlt(target,0,0,WIDTH,HEIGHT,dc,0,0,0xCC0020)
+ if not motion:wave_start()
 switches={}
 def knob(x,y,key,value):
  op=('toggle',key)
@@ -979,11 +1137,12 @@ def rail_plan():
  for j,p in enumerate((0,3,4,7,2,1,6,8,5)):NAV[p]=top+j*pitch+(11 if j>6 else 0)
  return full,short,top,block,pitch
 def side():
- global drawing_all,tip
+ global drawing_all,tip,logo_at
  drawing_all=True;tip=None;origin(0,0)
  full,short,*_=rail_plan()
  box(0,0,RAIL,LH,SIDE,0);box(RAIL-1,0,1,LH,LINE,0)
  x,y=(23,18 if short else 31) if full else (14,18)
+ logo_at=x,y,36,SIDE
  if mark.value:gd.GdipDrawImageRect(graphics,mark,F(x),F(y),F(36),F(36))
  else:box(x,y,36,36,MINT,11)
  if full:txt(69,y+1,NAME,22,WHITE,True,130)
@@ -1393,6 +1552,7 @@ def propage():
  for i,(t,key) in enumerate(shown):button(i*150,top+tall+12,140,t,('link',key))
  return top+tall+(46 if shown else 0)
 def setup_page():
+ global logo_at
  body(True)
  small=CW<600;pad=30 if not small else 18;w=CW-2*pad
  rows_=[('games','Spiele-Berichte','Zeigt nach dem Spielen Ping, Spitzen und die vermutliche Ursache.'),('apps','App-Zeiten','Zählt, wie lange welches Programm im Vordergrund ist.'),
@@ -1408,6 +1568,7 @@ def setup_page():
  y=max(14,(BH-high)/2);start=y
  panel(0,y,CW,high,22)
  if mark.value:gd.GdipDrawImageRect(graphics,mark,F(OX+pad),F(OY+y+26),F(56),F(56))
+ logo_at=OX+pad,OY+y+26,56,CARD
  at=pad+72 if not small else pad+68
  big(at,y+26,'Willkommen bei '+NAME,28,WHITE,CW-at-(190 if not small else pad));txt(at+1,y+63,'Made by Synapse Labs',13,FAINT,True,CW-at-pad)
  bx,by=(CW-pad-152,y+34) if not small else (pad,y+96)
@@ -1496,7 +1657,9 @@ def set_startup(on):
 def visible():return u.IsWindowVisible(P(hwnd)) and not u.IsIconic(P(hwnd))
 def refresh():
  if visible():u.InvalidateRect(P(hwnd),None,False)
-def show():
+def show(intro=True):
+ if not intro:splash_stop()
+ elif not u.IsWindowVisible(P(hwnd)):splash_start()
  u.ShowWindow(P(hwnd),9 if u.IsIconic(P(hwnd)) else 3 if settings.get('maximized') and not u.IsWindowVisible(P(hwnd)) else 5);u.SetForegroundWindow(P(hwnd));refresh()
 def pause():
  global paused,job,last_tick,last_bytes,offline,fail_streak
@@ -1605,7 +1768,7 @@ def popup():
  u.DestroyMenu(menu)
  if cmd==1:show()
  if cmd==2:pause()
- if cmd==3:show();action('page',5,0)
+ if cmd==3:show(False);action('page',5,0)
  if cmd==4:remember_size();u.DestroyWindow(P(hwnd))
  if cmd==5 and u.MessageBoxW(P(hwnd),T(NAME+' entfernen? Messdaten und Statistiken bleiben erhalten.'),NAME,0x24)==6:
   import subprocess
@@ -1614,7 +1777,7 @@ def popup():
   u.DestroyWindow(P(hwnd))
 def release():
  global dc,bmp
- clear_motion()
+ clear_motion();wave_stop();drop_backdrop();splash_release()
  if dc:
   g.DeleteDC(dc);g.DeleteObject(P(bmp));dc=None;bmp=None
 def layout(w,h):
@@ -1670,6 +1833,10 @@ def proc(h,msg,w,l):
      else:refresh()
     else:clear_motion()
    elif w==1:tick()
+   elif w==4:wave_frame()
+   elif w==5:
+    if visible():refresh()
+    else:splash_stop()
    elif w==2:
     u.KillTimer(P(h),2)
     if job and job.done():collect()
@@ -1682,13 +1849,14 @@ def proc(h,msg,w,l):
   if msg==0x8100:
    if l==0x202:show()
    elif l==0x205:popup()
-   elif l==0x405:show();action('page',4,0)
+   elif l==0x405:show(False);action('page',4,0)
    return 0
   if msg==0x2b1 and w in (7,8):
    locked=w==7;sync_device();persist();return 0
   if msg==0x218:
    if w==4:persist()
    if w in (7,18):job=None;next_ping=0;last_bytes=None;samples.clear();probes.clear();first.clear();pressed.clear();settling=awake()+SETTLE;fail_streak=0
+  if splash and msg in (0x201,0x100,0x20a):splash_stop();return 0
   if msg==0x201:
    x=(l&65535)/scale;y=(l>>16)/scale;mouse=x,y;finish()
    for a,b,c,d,op in hits:
@@ -2005,6 +2173,14 @@ if test:
     hover=('page',item);draw()
    if RAIL<100:assert tip;inspect('tip')
    hover=None
+   # Every step of the opening animation, over the window and over the first start
+   for first_start in (False,True):
+    settings['ready']=not first_start;scroll=0.;splash=[0,None]
+    for moment in (0,.2,.4,.6,.8,1.1,1.43,1.65,1.9):
+     splash_draw(moment)
+     if f'{target_w}x{target_h}' in shots.split(','):snap(f'{target_w}x{target_h}-start{int(first_start)}-{moment}')
+    splash_release();splash=None
+   settings['ready']=True
    print('size',target_w,target_h,'scale',scale,'content',round(CW),'GDI',u.GetGuiResources(P(-1),0))
    release()
   trace=None

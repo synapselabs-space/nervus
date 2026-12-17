@@ -2,7 +2,7 @@
 
 **Made by [Synapse Labs](https://synapselabs.studio)**
 
-Nervus ist eine Windows-App, die deine Internetverbindung im Blick behält: Ping, Paketverlust, Störungen, Spielrunden und auf Wunsch PC-Nutzung. Deutsch und Englisch. Die Messdaten bleiben auf dem eigenen PC.
+Nervus ist eine Windows-App, die deine Internetverbindung im Blick behält: Ping, Paketverlust, Störungen, Spielrunden und auf Wunsch PC-Nutzung. Englisch und Deutsch, beim ersten Start ist Englisch eingestellt. Die Messdaten bleiben auf dem eigenen PC.
 
 ![Nervus](Vorschau/Nervus-Deutsch.png)
 
@@ -28,6 +28,9 @@ Der erste Befehl baut die App nach `dist`, der zweite installiert oder aktualisi
 | `installer` | Installieren und Deinstallieren |
 | `store` | Vorlage für den Microsoft Store |
 | `Logo`, `Vorschau` | Logos, Screenshots, Beispiel-Bericht |
+
+## Animationen
+Die Wellen auf der Übersicht und die Startanimation sind in `src\nervus.pyw` gezeichnet (`waves`, `splash_draw`), es gibt keine Videodateien. Die Wellen laufen nur, wenn man sie sieht. Sind in Windows die Animationseffekte ausgeschaltet, bleiben beide aus.
 
 ## Links eintragen
 Alles steht in `src\brand.json`. Links müssen mit `https://` anfangen.
@@ -60,7 +63,7 @@ Nach dem Anlegen der App im Partner Center die Werte von der Seite „Produktide
 `update_url` zeigt auf eine Datei mit diesem Inhalt. Beide Adressen müssen auf derselben Domain liegen:
 
 ```json
-{"version": "1.1.1", "url": "https://synapselabs.studio/nervus"}
+{"version": "1.2.1", "url": "https://synapselabs.studio/nervus"}
 ```
 
 Die App zeigt dann unten rechts einen Hinweis. Sie lädt nichts von selbst herunter.
