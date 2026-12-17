@@ -1,0 +1,16 @@
+# Geheim: niemals hochladen
+Lizenz-PRIVAT/
+private-key*
+ausgestellt*.csv
+
+# Wird von Build.ps1 erzeugt
+dist/
+__pycache__/
+*.pyc
+
+# Persoenliche Messdaten
+home/
+errors.txt
+settings.json
+*.db
+*.sqlite*

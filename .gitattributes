@@ -1,0 +1,7 @@
+# Dateien unveraendert lassen (Zeilenenden sind fuer .cmd und .ps1 wichtig)
+* -text
+*.py diff
+*.pyw diff
+*.ps1 diff
+*.md diff
+*.json diff
