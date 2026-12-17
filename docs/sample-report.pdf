@@ -1,0 +1,469 @@
+%PDF-1.5
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [6 0 R 8 0 R 10 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /Encoding /WinAnsiEncoding /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /Encoding /WinAnsiEncoding /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Title (Connection report) /Creator (Synapse Labs) >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 15249 >>
+stream
+0.933 0.965 0.957 rg 0.0 746.0 595.0 96.0 re f
+0.078 0.627 0.561 rg 52.14 772.00 m 75.86 772.00 l 81.46 772.00 86.00 776.54 86.00 782.14 c 86.00 805.86 l 86.00 811.46 81.46 816.00 75.86 816.00 c 52.14 816.00 l 46.54 816.00 42.00 811.46 42.00 805.86 c 42.00 782.14 l 42.00 776.54 46.54 772.00 52.14 772.00 c f
+1 J 0.639 0.867 0.827 RG 6.53125 w 56.18 798.38 m 56.18 784.63 l S
+1 J 0.639 0.867 0.827 RG 6.53125 w 71.82 803.37 m 71.82 789.62 l S
+1 J 0.078 0.627 0.561 RG 9.28125 w 55.75 802.25 m 72.25 785.75 l S
+1 J 1.000 1.000 1.000 RG 5.5 w 55.75 802.25 m 72.25 785.75 l S
+1 J 1.000 1.000 1.000 RG 9.625 w 55.75 802.25 m 55.76 802.25 l S
+1 J 1.000 1.000 1.000 RG 9.625 w 72.25 785.75 m 72.26 785.75 l S
+BT /F2 21 Tf 0.110 0.149 0.157 rg 100.0 795.0 Td (Connection report) Tj ET
+BT /F1 11 Tf 0.369 0.431 0.451 rg 100.0 776.0 Td (2026-12-15 to 2026-12-16) Tj ET
+BT /F2 12 Tf 0.039 0.498 0.482 rg 512.3 795.0 Td (Nervus) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 458.9 779.0 Td (Made by Synapse Labs) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 42.0 722.0 Td (Name / customer number:) Tj ET
+1 J 0.788 0.835 0.831 RG 0.6 w 158.00 720.00 m 553.00 720.00 l S
+0.933 0.965 0.957 rg 51.00 630.00 m 154.00 630.00 l 158.97 630.00 163.00 634.03 163.00 639.00 c 163.00 693.00 l 163.00 697.97 158.97 702.00 154.00 702.00 c 51.00 702.00 l 46.03 702.00 42.00 697.97 42.00 693.00 c 42.00 639.00 l 42.00 634.03 46.03 630.00 51.00 630.00 c f
+BT /F1 9 Tf 0.369 0.431 0.451 rg 54.0 684.0 Td (Availability) Tj ET
+BT /F2 18 Tf 0.110 0.149 0.157 rg 54.0 661.0 Td (99.93 %) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 54.0 643.0 Td (of tests answered) Tj ET
+0.933 0.965 0.957 rg 181.00 630.00 m 284.00 630.00 l 288.97 630.00 293.00 634.03 293.00 639.00 c 293.00 693.00 l 293.00 697.97 288.97 702.00 284.00 702.00 c 181.00 702.00 l 176.03 702.00 172.00 697.97 172.00 693.00 c 172.00 639.00 l 172.00 634.03 176.03 630.00 181.00 630.00 c f
+BT /F1 9 Tf 0.369 0.431 0.451 rg 184.0 684.0 Td (Outages) Tj ET
+BT /F2 18 Tf 0.110 0.149 0.157 rg 184.0 661.0 Td (60) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 184.0 643.0 Td (total 36 min 00 s) Tj ET
+0.933 0.965 0.957 rg 311.00 630.00 m 414.00 630.00 l 418.97 630.00 423.00 634.03 423.00 639.00 c 423.00 693.00 l 423.00 697.97 418.97 702.00 414.00 702.00 c 311.00 702.00 l 306.03 702.00 302.00 697.97 302.00 693.00 c 302.00 639.00 l 302.00 634.03 306.03 630.00 311.00 630.00 c f
+BT /F1 9 Tf 0.369 0.431 0.451 rg 314.0 684.0 Td (Packet loss) Tj ET
+BT /F2 18 Tf 0.110 0.149 0.157 rg 314.0 661.0 Td (0.07 %) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 314.0 643.0 Td (60 of 86,400) Tj ET
+0.933 0.965 0.957 rg 441.00 630.00 m 544.00 630.00 l 548.97 630.00 553.00 634.03 553.00 639.00 c 553.00 693.00 l 553.00 697.97 548.97 702.00 544.00 702.00 c 441.00 702.00 l 436.03 702.00 432.00 697.97 432.00 693.00 c 432.00 639.00 l 432.00 634.03 436.03 630.00 441.00 630.00 c f
+BT /F1 9 Tf 0.369 0.431 0.451 rg 444.0 684.0 Td (Response time) Tj ET
+BT /F2 18 Tf 0.110 0.149 0.157 rg 444.0 661.0 Td (27 ms) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 444.0 643.0 Td (95% below 60 ms) Tj ET
+BT /F2 13 Tf 0.110 0.149 0.157 rg 42.0 602.0 Td (Assessment) Tj ET
+BT /F1 10 Tf 0.267 0.329 0.353 rg 42.0 584.0 Td (In 48 of 60 outages the home router kept responding while both internet targets were unreachable. This points to a) Tj ET
+BT /F1 10 Tf 0.267 0.329 0.353 rg 42.0 570.0 Td (fault beyond the router, at the line or the provider. In 12 more the router did not respond either.) Tj ET
+BT /F2 13 Tf 0.110 0.149 0.157 rg 42.0 544.0 Td (Response time by hour of day) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 402.3 544.0 Td (average in ms, red: at least 1% failed tests) Tj ET
+0.788 0.835 0.831 rg 42.0 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 42.0 448.0 17.0 51.7 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 46.6 502.7 Td (25) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 46.5 437.0 Td (00) Tj ET
+0.788 0.835 0.831 rg 63.4 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 63.4 448.0 17.0 53.4 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 68.0 504.4 Td (26) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 67.9 437.0 Td (01) Tj ET
+0.788 0.835 0.831 rg 84.8 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 84.8 448.0 17.0 55.1 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 89.4 506.1 Td (27) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 89.3 437.0 Td (02) Tj ET
+0.788 0.835 0.831 rg 106.2 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 106.2 448.0 17.0 56.8 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 110.8 507.8 Td (28) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 110.7 437.0 Td (03) Tj ET
+0.788 0.835 0.831 rg 127.6 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 127.6 448.0 17.0 58.6 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 132.2 509.6 Td (28) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 132.1 437.0 Td (04) Tj ET
+0.788 0.835 0.831 rg 149.0 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 149.0 448.0 17.0 60.3 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 153.6 511.3 Td (29) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 153.5 437.0 Td (05) Tj ET
+0.788 0.835 0.831 rg 170.4 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 170.4 448.0 17.0 62.0 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 175.0 513.0 Td (30) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 174.9 437.0 Td (06) Tj ET
+0.788 0.835 0.831 rg 191.8 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 191.8 448.0 17.0 51.7 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 196.4 502.7 Td (25) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 196.3 437.0 Td (07) Tj ET
+0.788 0.835 0.831 rg 213.2 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 213.2 448.0 17.0 53.4 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 217.8 504.4 Td (26) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 217.7 437.0 Td (08) Tj ET
+0.788 0.835 0.831 rg 234.6 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 234.6 448.0 17.0 55.1 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 239.2 506.1 Td (27) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 239.1 437.0 Td (09) Tj ET
+0.788 0.835 0.831 rg 256.0 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 256.0 448.0 17.0 56.8 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 260.6 507.8 Td (28) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 260.5 437.0 Td (10) Tj ET
+0.788 0.835 0.831 rg 277.4 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 277.4 448.0 17.0 58.6 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 282.0 509.6 Td (28) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 281.9 437.0 Td (11) Tj ET
+0.788 0.835 0.831 rg 298.8 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 298.8 448.0 17.0 60.3 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 303.4 511.3 Td (29) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 303.3 437.0 Td (12) Tj ET
+0.788 0.835 0.831 rg 320.2 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 320.2 448.0 17.0 62.0 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 324.8 513.0 Td (30) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 324.7 437.0 Td (13) Tj ET
+0.788 0.835 0.831 rg 341.6 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 341.6 448.0 17.0 51.7 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 346.2 502.7 Td (25) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 346.1 437.0 Td (14) Tj ET
+0.788 0.835 0.831 rg 363.0 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 363.0 448.0 17.0 53.4 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 367.6 504.4 Td (26) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 367.5 437.0 Td (15) Tj ET
+0.788 0.835 0.831 rg 384.4 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 384.4 448.0 17.0 55.1 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 389.0 506.1 Td (27) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 388.9 437.0 Td (16) Tj ET
+0.788 0.835 0.831 rg 405.8 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 405.8 448.0 17.0 56.8 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 410.4 507.8 Td (28) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 410.3 437.0 Td (17) Tj ET
+0.788 0.835 0.831 rg 427.2 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 427.2 448.0 17.0 58.6 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 431.8 509.6 Td (28) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 431.7 437.0 Td (18) Tj ET
+0.788 0.835 0.831 rg 448.6 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 448.6 448.0 17.0 60.3 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 453.2 511.3 Td (29) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 453.1 437.0 Td (19) Tj ET
+0.788 0.835 0.831 rg 470.0 447.2 17.0 0.8 re f
+0.784 0.267 0.227 rg 470.0 448.0 17.0 62.0 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 474.6 513.0 Td (30) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 474.5 437.0 Td (20) Tj ET
+0.788 0.835 0.831 rg 491.4 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 491.4 448.0 17.0 51.7 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 496.0 502.7 Td (25) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 495.9 437.0 Td (21) Tj ET
+0.788 0.835 0.831 rg 512.8 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 512.8 448.0 17.0 53.4 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 517.4 504.4 Td (26) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 517.3 437.0 Td (22) Tj ET
+0.788 0.835 0.831 rg 534.2 447.2 17.0 0.8 re f
+0.208 0.725 0.639 rg 534.2 448.0 17.0 55.1 re f
+BT /F1 7 Tf 0.369 0.431 0.451 rg 538.8 506.1 Td (27) Tj ET
+BT /F1 7 Tf 0.369 0.431 0.451 rg 538.7 437.0 Td (23) Tj ET
+BT /F2 13 Tf 0.110 0.149 0.157 rg 42.0 412.0 Td (Measured outages) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 42.0 394.0 Td (Start) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 190.0 394.0 Td (End) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 338.0 394.0 Td (Duration) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 420.0 394.0 Td (Router) Tj ET
+1 J 0.788 0.835 0.831 RG 0.6 w 42.00 389.00 m 553.00 389.00 l S
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 376.0 Td (2026-12-16 20:00:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 376.0 Td (2026-12-16 20:00:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 376.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 376.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 361.0 Td (2026-12-16 20:01:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 361.0 Td (2026-12-16 20:01:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 361.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 361.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 346.0 Td (2026-12-16 20:02:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 346.0 Td (2026-12-16 20:02:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 346.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 346.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 331.0 Td (2026-12-16 20:03:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 331.0 Td (2026-12-16 20:03:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 331.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 331.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 316.0 Td (2026-12-16 20:04:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 316.0 Td (2026-12-16 20:04:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 316.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 316.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 301.0 Td (2026-12-16 20:05:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 301.0 Td (2026-12-16 20:05:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 301.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 301.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 286.0 Td (2026-12-16 20:06:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 286.0 Td (2026-12-16 20:06:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 286.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 286.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 271.0 Td (2026-12-16 20:07:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 271.0 Td (2026-12-16 20:07:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 271.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 271.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 256.0 Td (2026-12-16 20:08:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 256.0 Td (2026-12-16 20:08:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 256.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 256.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 241.0 Td (2026-12-16 20:09:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 241.0 Td (2026-12-16 20:09:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 241.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 241.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 226.0 Td (2026-12-16 20:10:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 226.0 Td (2026-12-16 20:10:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 226.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 226.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 211.0 Td (2026-12-16 20:11:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 211.0 Td (2026-12-16 20:11:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 211.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 211.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 196.0 Td (2026-12-16 20:12:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 196.0 Td (2026-12-16 20:12:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 196.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 196.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 181.0 Td (2026-12-16 20:13:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 181.0 Td (2026-12-16 20:13:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 181.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 181.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 166.0 Td (2026-12-16 20:14:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 166.0 Td (2026-12-16 20:14:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 166.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 166.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 151.0 Td (2026-12-16 20:15:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 151.0 Td (2026-12-16 20:15:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 151.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 151.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 136.0 Td (2026-12-16 20:16:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 136.0 Td (2026-12-16 20:16:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 136.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 136.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 121.0 Td (2026-12-16 20:17:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 121.0 Td (2026-12-16 20:17:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 121.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 121.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 106.0 Td (2026-12-16 20:18:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 106.0 Td (2026-12-16 20:18:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 106.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 106.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 91.0 Td (2026-12-16 20:19:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 91.0 Td (2026-12-16 20:19:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 91.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 91.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 76.0 Td (2026-12-16 20:20:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 76.0 Td (2026-12-16 20:20:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 76.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 76.0 Td (no response) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 42.0 24.0 Td (Created on 2026-12-17 17:15:41  ∑  Nervus 2.0.0  ∑  synapselabs.studio) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 537.4 24.0 Td (1 / 3) Tj ET
+
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 9 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 12442 >>
+stream
+BT /F2 8 Tf 0.369 0.431 0.451 rg 42.0 788.0 Td (Start) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 190.0 788.0 Td (End) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 338.0 788.0 Td (Duration) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 420.0 788.0 Td (Router) Tj ET
+1 J 0.788 0.835 0.831 RG 0.6 w 42.00 783.00 m 553.00 783.00 l S
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 770.0 Td (2026-12-16 20:21:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 770.0 Td (2026-12-16 20:21:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 770.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 770.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 755.0 Td (2026-12-16 20:22:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 755.0 Td (2026-12-16 20:22:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 755.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 755.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 740.0 Td (2026-12-16 20:23:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 740.0 Td (2026-12-16 20:23:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 740.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 740.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 725.0 Td (2026-12-16 20:24:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 725.0 Td (2026-12-16 20:24:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 725.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 725.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 710.0 Td (2026-12-16 20:25:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 710.0 Td (2026-12-16 20:25:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 710.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 710.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 695.0 Td (2026-12-16 20:26:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 695.0 Td (2026-12-16 20:26:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 695.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 695.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 680.0 Td (2026-12-16 20:27:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 680.0 Td (2026-12-16 20:27:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 680.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 680.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 665.0 Td (2026-12-16 20:28:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 665.0 Td (2026-12-16 20:28:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 665.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 665.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 650.0 Td (2026-12-16 20:29:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 650.0 Td (2026-12-16 20:29:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 650.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 650.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 635.0 Td (2026-12-16 20:30:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 635.0 Td (2026-12-16 20:30:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 635.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 635.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 620.0 Td (2026-12-16 20:31:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 620.0 Td (2026-12-16 20:31:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 620.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 620.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 605.0 Td (2026-12-16 20:32:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 605.0 Td (2026-12-16 20:32:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 605.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 605.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 590.0 Td (2026-12-16 20:33:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 590.0 Td (2026-12-16 20:33:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 590.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 590.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 575.0 Td (2026-12-16 20:34:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 575.0 Td (2026-12-16 20:34:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 575.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 575.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 560.0 Td (2026-12-16 20:35:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 560.0 Td (2026-12-16 20:35:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 560.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 560.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 545.0 Td (2026-12-16 20:36:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 545.0 Td (2026-12-16 20:36:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 545.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 545.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 530.0 Td (2026-12-16 20:37:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 530.0 Td (2026-12-16 20:37:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 530.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 530.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 515.0 Td (2026-12-16 20:38:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 515.0 Td (2026-12-16 20:38:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 515.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 515.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 500.0 Td (2026-12-16 20:39:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 500.0 Td (2026-12-16 20:39:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 500.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 500.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 485.0 Td (2026-12-16 20:40:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 485.0 Td (2026-12-16 20:40:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 485.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 485.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 470.0 Td (2026-12-16 20:41:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 470.0 Td (2026-12-16 20:41:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 470.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 470.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 455.0 Td (2026-12-16 20:42:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 455.0 Td (2026-12-16 20:42:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 455.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 455.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 440.0 Td (2026-12-16 20:43:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 440.0 Td (2026-12-16 20:43:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 440.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 440.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 425.0 Td (2026-12-16 20:44:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 425.0 Td (2026-12-16 20:44:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 425.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 425.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 410.0 Td (2026-12-16 20:45:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 410.0 Td (2026-12-16 20:45:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 410.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 410.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 395.0 Td (2026-12-16 20:46:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 395.0 Td (2026-12-16 20:46:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 395.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 395.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 380.0 Td (2026-12-16 20:47:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 380.0 Td (2026-12-16 20:47:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 380.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 380.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 365.0 Td (2026-12-16 20:48:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 365.0 Td (2026-12-16 20:48:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 365.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 365.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 350.0 Td (2026-12-16 20:49:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 350.0 Td (2026-12-16 20:49:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 350.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 350.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 335.0 Td (2026-12-16 20:50:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 335.0 Td (2026-12-16 20:50:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 335.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 335.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 320.0 Td (2026-12-16 20:51:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 320.0 Td (2026-12-16 20:51:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 320.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 320.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 305.0 Td (2026-12-16 20:52:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 305.0 Td (2026-12-16 20:52:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 305.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 305.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 290.0 Td (2026-12-16 20:53:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 290.0 Td (2026-12-16 20:53:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 290.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 290.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 275.0 Td (2026-12-16 20:54:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 275.0 Td (2026-12-16 20:54:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 275.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 275.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 260.0 Td (2026-12-16 20:55:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 260.0 Td (2026-12-16 20:55:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 260.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 420.0 260.0 Td (no response) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 245.0 Td (2026-12-16 20:56:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 245.0 Td (2026-12-16 20:56:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 245.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 245.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 230.0 Td (2026-12-16 20:57:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 230.0 Td (2026-12-16 20:57:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 230.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 230.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 215.0 Td (2026-12-16 20:58:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 215.0 Td (2026-12-16 20:58:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 215.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 215.0 Td (kept responding) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 200.0 Td (2026-12-16 20:59:04) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 200.0 Td (2026-12-16 20:59:40) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 338.0 200.0 Td (36 s) Tj ET
+BT /F1 9 Tf 0.039 0.498 0.482 rg 420.0 200.0 Td (kept responding) Tj ET
+BT /F2 13 Tf 0.110 0.149 0.157 rg 42.0 169.0 Td (Speed tests) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 378.2 169.0 Td (against speed.cloudflare.com, started by the user) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 42.0 151.0 Td (Time) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 190.0 151.0 Td (Download) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 290.0 151.0 Td (Upload) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 390.0 151.0 Td (Ping / on load) Tj ET
+BT /F2 8 Tf 0.369 0.431 0.451 rg 490.0 151.0 Td (Via) Tj ET
+1 J 0.788 0.835 0.831 RG 0.6 w 42.00 146.00 m 553.00 146.00 l S
+BT /F1 9 Tf 0.110 0.149 0.157 rg 42.0 133.0 Td (2026-12-16 18:20:11) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 190.0 133.0 Td (61.4 Mbit/s) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 290.0 133.0 Td (48.2 Mbit/s) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 390.0 133.0 Td (21 / 64 ms) Tj ET
+BT /F1 9 Tf 0.110 0.149 0.157 rg 490.0 133.0 Td (LAN) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 42.0 24.0 Td (Created on 2026-12-17 17:15:41  ∑  Nervus 2.0.0  ∑  synapselabs.studio) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 537.4 24.0 Td (2 / 3) Tj ET
+
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 11 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 985 >>
+stream
+BT /F2 13 Tf 0.110 0.149 0.157 rg 42.0 786.0 Td (How this was measured) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 42.0 768.0 Td (43,200 tests in 24 h 00 min of measuring time on 2 days, about every 2 seconds. Connection: LAN 1000 Mbit/s. The router and) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 42.0 755.0 Td (two independent internet targets \(1.1.1.1 and 8.8.8.8\) are tested by ping, and additionally by TCP connection if they do not) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 42.0 742.0 Td (respond. An outage is counted when at least two consecutive tests fail for all targets. Periods in which the PC was off or asleep) Tj ET
+BT /F1 9 Tf 0.369 0.431 0.451 rg 42.0 729.0 Td (are not included. The report is based on measurements from a single PC and does not replace an official broadband test.) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 42.0 24.0 Td (Created on 2026-12-17 17:15:41  ∑  Nervus 2.0.0  ∑  synapselabs.studio) Tj ET
+BT /F1 8 Tf 0.369 0.431 0.451 rg 537.4 24.0 Td (3 / 3) Tj ET
+
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000000405 00000 n 
+0000000541 00000 n 
+0000015843 00000 n 
+0000015979 00000 n 
+0000028474 00000 n 
+0000028612 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R /Info 5 0 R >>
+startxref
+29649
+%%EOF

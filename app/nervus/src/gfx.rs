@@ -471,7 +471,7 @@ impl Gfx {
         unsafe { self.target.DrawBitmap(bitmap, Some(&rect), 1.0, D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR, None) };
     }
 
-    /// The Nervus logo in its own 512 grid, see Logo/Nervus-Logo.svg. The parts go from 0 to 1 while it
+    /// The Nervus logo in its own 512 grid, see brand/nervus-logo.svg. The parts go from 0 to 1 while it
     /// builds up: both bars, the first node and the bridge to the second one.
     #[allow(clippy::too_many_arguments)]
     pub fn emblem(&self, cx: f32, cy: f32, size: f32, alpha: f32, bars: (f32, f32), node: f32, link: f32) {

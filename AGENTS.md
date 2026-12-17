@@ -1,100 +1,105 @@
-# Nervus: Regeln und Aufbau für KI-Assistenten
+# Nervus: structure and rules
 
-Diese Datei ist die Arbeitsgrundlage für jede KI, die an Nervus arbeitet (`CLAUDE.md` verweist nur hierher). Sie wird bei jeder Änderung mitgepflegt: neue Seite, neue Regel, neuer Messwert heißt auch neuer Satz hier.
+For everyone who works on the code, people and AI assistants alike (`CLAUDE.md` only points here). Keep this file current: a new page, rule or measured value also means a new line here.
 
-## Worum es geht
+## What it is
 
-Nervus ist eine Windows-App von Synapse Labs. Sie prüft alle zwei Sekunden die Internetverbindung und zeigt Ping, Paketverlust, Störungen, Spielrunden, Speedtests und auf Wunsch die PC-Nutzung.
+Nervus is a Windows app by Synapse Labs. It tests the internet connection every two seconds and shows ping, packet loss, outages, game sessions, speed tests and, if wanted, PC usage.
 
-- **Seit Version 2.0 ist alles in Rust geschrieben**, ohne Browser, ohne Python, ohne Grafiktreiber: eine einzige `nervus.exe` mit rund 2 MB. Die Python-Version (bis 1.3.1) liegt nur noch in der Git-Geschichte (letzter Stand: Commit `a903aad`). Nichts davon zurückholen.
-- **Die Besitzer können nicht programmieren.** Antworten auf Deutsch, kurz, ohne Fachbegriffe. Entscheidungen selbst treffen und in einem Satz begründen, statt technische Fragen zu stellen.
-- **Das Repo ist absichtlich privat.** Nie öffentlich schalten, nie ein Release veröffentlichen, außer Elias sagt es ausdrücklich. Open Source ist geplant, aber noch nicht entschieden.
+Since version 2.0 everything is native Rust: no browser, no Python, no graphics driver, one `nervus.exe` of about 2 MB. The Python version (up to 1.3.1, last commit `a903aad`) is only part of the history. Do not bring any of it back.
 
-## Was nie passieren darf
+## Working with the maintainers
 
-1. **Messdaten bleiben auf dem PC.** Kein Konto, keine Statistik an uns, keine Fehlerberichte übers Netz. Die einzigen Verbindungen sind: Pings an Router, `1.1.1.1` und `8.8.8.8` (ersatzweise Verbindungen zu Port 443), der Speedtest zu `speed.cloudflare.com` nur nach Klick, und Discord nur über das Programm auf demselben PC und nur mit eingeschaltetem Schalter.
-2. **Tasten:** gezählt wird nur, wie oft welche Taste gedrückt wurde. Reihenfolge, Uhrzeit einzelner Tasten und Text werden nie gespeichert, auch nicht kurz zum Testen.
-3. **Maus:** nie Positionen speichern, nur Klicks und Strecke.
-4. **WLAN-Namen** werden nie ausgelesen.
-5. **Discord** bekommt nie IP-Adresse, Anbieter, Netzwerk- oder Gerätenamen.
-6. **Alles, was etwas über den Nutzer aufzeichnet, ist am Anfang aus** (Spiele, Apps, Tasten, Maus, Discord, Autostart).
-7. **Private Schlüssel** aus der früheren Pro-Version (`Lizenz-PRIVAT`, `private-key*`) gehören nie ins Repo. Die `.gitignore` sperrt sie, den Eintrag nicht entfernen.
+- The maintainers are not programmers. Answer in their language (usually German), short and without jargon. Make technical decisions yourself and give the reason in one sentence.
+- Commit and push only when a maintainer asks for it.
+- **Publishing a release, changing the visibility of the repository or choosing the licence is never your decision.**
+- Say honestly what was not tested.
 
-## Ordner
+## What must never happen
 
-| Pfad | Inhalt |
+1. **Measurements leave the PC.** No account, no telemetry, no crash reports over the network. The only connections are: tests of the router, `1.1.1.1` and `8.8.8.8` (pings, or a connection to port 443 if they are filtered), the speed test to `speed.cloudflare.com` after a click, and Discord through its app on the same PC while the switch is on.
+2. **Keys:** only how often each key was pressed is counted. Never store order, single times or text, not even briefly for a test.
+3. **Mouse:** never store positions, only clicks and distance.
+4. **Wi-Fi names** are never read.
+5. **Discord** never gets IP address, provider, network or device names.
+6. **Whatever records something about the user is off at first** (games, apps, keys, mouse, Discord), and so is starting with Windows.
+7. **Private keys** of the former Pro version (`Lizenz-PRIVAT`, `private-key*`) never enter the repository. Keep their lines in `.gitignore`.
+
+When something about stored or sent data changes, change the privacy section of both READMEs too.
+
+## Folders
+
+| Path | Content |
 |---|---|
-| `app/core` | Die Logik: wann ist etwas eine Störung, ein Ausreißer, eine Spielrunde. Reine Rechnung ohne Netz, Festplatte und Uhr, deshalb komplett testbar. |
-| `app/nervus` | Das Programm: Messen, Speichern, Fenster, Symbol neben der Uhr. |
-| `Logo` | Logos. `Logo/Discord` sind die vier Bilder im Discord-Developer-Portal, die Namen `nervus`, `good`, `warn`, `paused` müssen bleiben. |
-| `Vorschau` | Bildschirmfotos, Beispiel-Bericht, Loop-Video der Wellen. |
-| `Build.ps1` | Testet, baut und installiert auf diesem PC. |
+| `app/core` | The logic: what counts as an outage, a spike, a game session. Pure calculation without network, disk or clock, so all of it can be tested. |
+| `app/nervus` | The program: measuring, storing, window, tray icon. |
+| `brand` | Logos and the loop video of the waves. `brand/discord` holds the four pictures of the Discord application, their names must stay `nervus`, `good`, `warn`, `paused`. |
+| `docs` | Screenshots and sample report for the READMEs, with example data. |
+| `Build.ps1` | Tests, builds and installs on this PC. |
 
 ### `app/core/src`
 
-| Datei | Aufgabe |
+| File | Task |
 |---|---|
-| `lib.rs` | `Monitor`: bekommt jede Messrunde und meldet Ereignisse (Ausreißer, Warnung, Störung, wieder normal), Grenzwerte, Summen pro Tag |
-| `journal.rs` | Stundenwerte und Liste der Ausfälle für den Bericht |
-| `games.rs` | Spiele erkennen, Runden auswerten, vermutliche Ursache (Heimnetz oder Internetweg) |
-| `activity.rs` | Summen für Tasten, Klicks, Strecke, App-Zeiten |
+| `lib.rs` | `Monitor`: takes every round of tests and reports events (spike, warning, outage, back to normal), limits, sums per day |
+| `journal.rs` | Values per hour and the list of outages for the report |
+| `games.rs` | Recognises games, evaluates sessions and their likely cause (home network or internet route) |
+| `activity.rs` | Sums of keys, clicks, distance and app times |
 
 ### `app/nervus/src`
 
-| Datei | Aufgabe |
+| File | Task |
 |---|---|
-| `main.rs` | Start, Fenster, Symbol neben der Uhr, Nachrichten von Windows, führt Wünsche der Oberfläche aus (`grant`) |
-| `state.rs` | Aktueller Stand (`Nervus`), Messfaden, Einstellungen (`Options`), und `Snapshot`: das Einzige, was die Oberfläche zu sehen bekommt |
-| `store.rs` | Die SQLite-Datei mit allen Tabellen |
-| `net.rs` | Eine Messrunde: Pings, Adapter, WLAN-Signal |
-| `speed.rs` | Speedtest (WinHTTP, 8 Verbindungen, je 7 Sekunden Download und Upload) |
-| `report.rs` | PDF für den Anbieter, ohne Bibliothek geschrieben |
-| `discord.rs` | Discord-Status über die lokale Leitung zum Discord-Programm |
-| `system.rs` | Programm im Vordergrund, Tastennamen, Autostart, Eingaben zählen |
-| `texts.rs` | Gemeinsame Texte und Formate, Deutsch und Englisch |
-| `gfx.rs`, `waves.rs`, `motion.rs`, `splash.rs` | Zeichnen, Wellen, weiche Bewegung, Startanimation |
-| `view/mod.rs` | Aufbau des Fensters, Seitenleiste, Klicks, Scrollen, Nummern der Elemente |
-| `view/parts.rs` | Gemeinsame Bedienelemente: Schalter, Knopf, Regler, Zahlenfeld, Auswahl, Kennzahlen |
-| `view/<seite>.rs` | Je eine Seite: `overview`, `network`, `speed`, `history`, `reports`, `ranking` (Apps und Tastatur), `mouse`, `settings`, `discord`, `setup` (erster Start) |
+| `main.rs` | Start, window, tray icon, messages from Windows, carries out the wishes of the interface (`grant`) |
+| `state.rs` | What is known right now (`Nervus`), the measuring thread, `Options`, and `Snapshot`: the only thing the interface gets to see |
+| `store.rs` | The SQLite file with all tables |
+| `net.rs` | One round of tests: pings, adapter, Wi-Fi signal |
+| `speed.rs` | Speed test (WinHTTP, 8 connections, 7 seconds each for download and upload) |
+| `report.rs` | The PDF for the provider, written without a library |
+| `discord.rs` | Discord status through the local pipe of the Discord app |
+| `system.rs` | Program in the foreground, key names, start with Windows, counting input |
+| `texts.rs` | Shared texts and formats, English and German |
+| `gfx.rs`, `waves.rs`, `motion.rs`, `splash.rs` | Drawing, waves, smooth movement, opening animation |
+| `view/mod.rs` | Layout of the window, side bar, clicks, scrolling, numbers of the elements |
+| `view/parts.rs` | Shared controls: switch, button, slider, number box, choices, stat cards |
+| `view/<page>.rs` | One page each: `overview`, `network`, `speed`, `history`, `reports`, `ranking` (apps and keyboard), `mouse`, `settings`, `discord`, `setup` (first start) |
 
-## Wie Daten fließen
+## How data flows
 
-1. Ein eigener Faden in `state.rs` misst alle zwei Sekunden (`net.rs`) und gibt das Ergebnis an `core`.
-2. `core` entscheidet, was passiert ist. `state.rs` zählt und speichert alle 30 Sekunden.
-3. Das Fenster bekommt einen `Snapshot` und zeichnet. Es ändert nie selbst etwas, sondern schickt einen `Wish` (zum Beispiel `Wish::Options`, `Wish::Speed`), den `main.rs` ausführt.
-4. Während eines Speedtests ruht die normale Messung, sonst gäbe es falsche Warnungen.
+1. A thread in `state.rs` measures every two seconds (`net.rs`) and hands the result to `core`.
+2. `core` decides what happened. `state.rs` counts and saves every 30 seconds.
+3. The window gets a `Snapshot` and draws it. It never changes anything itself but sends a `Wish` (for example `Wish::Options` or `Wish::Speed`) that `main.rs` carries out.
+4. The usual tests rest during a speed test, otherwise there would be false warnings.
 
-**Gespeichert** wird in `%LOCALAPPDATA%\studio.synapselabs.nervus\nervus.db`, Fehler stehen daneben in `errors.txt`. Berichte liegen in `Dokumente\Nervus`. Messwerte werden rund 400 Tage behalten (`KEEP_DAYS`), dann gelöscht. Eine neue Tabelle braucht deshalb auch eine Zeile beim Löschen in `store.rs`. Neue Felder in `Options` brauchen einen Standardwert, damit alte Einstellungen lesbar bleiben. Daten der Python-Version werden nicht übernommen.
+Data is stored in `%LOCALAPPDATA%\studio.synapselabs.nervus\nervus.db`, errors go to `errors.txt` beside it, reports to `Documents\Nervus`. Measurements are deleted after about 400 days (`KEEP_DAYS`), so a new table also needs a line where `store.rs` deletes. New fields in `Options` need a default, so old settings stay readable. Data of the Python version is not taken over.
 
-## Sparsamkeit ist Pflicht
+## Being light is a feature
 
-Nervus läuft den ganzen Tag im Hintergrund. Deshalb:
+- **No browser, no Tauri, no Electron.** A trial with Tauri needed 400 MB of memory.
+- **Direct2D runs in software on purpose** and draws into a picture in memory (`gfx.rs`). A graphics driver alone needs more memory than all of Nervus.
+- **Only what moves is drawn again.** Drawing the whole window 60 times a second costs about 45 % of a processor core. The overview therefore only draws the waves and the ping (`draw_waves`), the network page only the graph (`plot` and `Gfx::limit`), other pages nothing at rest. Anything new that moves permanently needs the same treatment. The test `a_partial_picture_equals_a_whole_one` proves that both look the same.
+- Reference values (December 2026, percent of one core): overview 11 %, network 23 %, quiet pages, covered window and tray below 1 %. Memory: about 45 MB with the window open, about 15 MB in the tray. Measure again after larger changes, with nothing else running.
+- A closed window is freed completely, only the tray icon stays.
+- New libraries only if Windows itself cannot do it.
 
-- **Kein Browser, kein Tauri, kein Electron.** Ein Versuch mit Tauri brauchte 400 MB Arbeitsspeicher.
-- **Direct2D läuft absichtlich per Software** und zeichnet in ein Bild im Speicher (`gfx.rs`). Ein Grafiktreiber allein braucht mehr Speicher als ganz Nervus.
-- **Es wird nur neu gezeichnet, was sich bewegt.** Das ganze Fenster zu malen kostet bei 60 Bildern pro Sekunde rund 45 % eines Prozessorkerns. Auf der Übersicht werden deshalb nur Wellen und Ping-Zahl gemalt (`draw_waves`), auf der Netzwerkseite nur der Graph (`plot` und `Gfx::limit`), sonst nichts. Wer etwas Neues dauerhaft bewegt, braucht denselben Weg. Der Test `a_partial_picture_equals_a_whole_one` prüft, dass beides gleich aussieht.
-- **Richtwerte (17.12.2026, PC von Elias, Prozent eines Kerns):** Übersicht 11 %, Netzwerk 23 %, ruhige Seiten unter 1 %, verdeckt oder nur neben der Uhr unter 1 %. Arbeitsspeicher offen rund 45 MB, neben der Uhr rund 15 MB (Python-Version: 58 und 46 MB). Nach größeren Änderungen nachmessen, ohne laufende Spiele.
-- Ist das Fenster zu, gibt es kein Fenster mehr im Speicher, nur das Symbol neben der Uhr.
-- Neue Bibliotheken nur, wenn es mit Windows selbst nicht geht.
+## Rules for the interface
 
-## Regeln für die Oberfläche
+- **Only the element under the mouse lights up.** Each one has its own number (constants in `view/mod.rs`), a test finds duplicates. Moving values of a page get a free range above `PAGE_VALUES`, the comment there lists the ones in use.
+- **Everything that moves goes through `motion.rs`** (soft start, soft stop, no overshoot). If animations are switched off in Windows, values jump to their target.
+- **Every visible text in English and German** with `t.pick("English", "Deutsch")`. Simple words, real umlauts, no dashes as punctuation.
+- **The smallest window is 480 x 620.** Every page has to look good at widths of 480, 800, 1172 and 1700.
+- Colours only from `gfx.rs`, controls only from `view/parts.rs`.
+- **"Cable to the router" is not the speed of the internet line.** Windows only knows the speed up to the router. Never label it as if it were the internet speed, that is what the speed test is for.
 
-- **Nur das Element unter der Maus leuchtet.** Jedes Element hat dafür eine eigene Nummer (Konstanten in `view/mod.rs`), ein Test findet doppelte. Eigene bewegte Werte einer Seite bekommen einen freien Bereich ab `PAGE_VALUES`, der Kommentar dort nennt die belegten.
-- **Alles Bewegte läuft über `motion.rs`** (weich anfahren, weich bremsen, kein Überschwingen). Sind in Windows Animationen aus, springt alles direkt ans Ziel.
-- **Jeder sichtbare Text in Deutsch und Englisch** über `t.pick("English", "Deutsch")`. Echte Umlaute, keine Gedankenstriche, einfache Wörter.
-- **Kleinstes Fenster 480 x 620.** Jede Seite muss bei 480, 800, 1172 und 1700 Breite gut aussehen.
-- Farben nur aus `gfx.rs`, Bedienelemente nur aus `view/parts.rs`.
-- **„Kabel zum Router“ ist nicht das Internet-Tempo.** Windows kennt nur das Tempo bis zum Router. Nie so beschriften, dass es wie die Internetleitung klingt, dafür gibt es den Speedtest.
+## Build and test
 
-## Bauen und testen
-
-Nötig sind einmalig [Rust](https://rustup.rs) und die Visual Studio Build Tools („Desktopentwicklung mit C++“).
+Needed once: [Rust](https://rustup.rs) and the Visual Studio Build Tools with "Desktop development with C++".
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Build.ps1
 ```
 
-Einzeln, im Ordner `app`:
+`-BuildOnly` installs nothing, `-Tray` starts Nervus without a window afterwards. Single steps, inside `app`:
 
 ```powershell
 cargo test --workspace
@@ -102,27 +107,23 @@ cargo clippy --workspace --all-targets
 cargo build --release
 ```
 
-- `NERVUS_PICTURES=<Ordner>` beim Testen speichert Bilder aller Seiten in allen Größen und beide Beispiel-Berichte. **Nach jeder Änderung an der Oberfläche ansehen**, nicht nur auf grüne Tests verlassen.
-- `NERVUS_HOME=<Ordner>` startet Nervus mit eigenen Daten neben dem echten, gut zum Ausprobieren.
-- `cargo test -p nervus -- --ignored --nocapture real_line` misst die echte Leitung.
-- `nervus.exe --tray` startet ohne Fenster, `nervus.exe --quit` beendet das laufende sauber (alles wird vorher gespeichert).
+- `NERVUS_PICTURES=<folder>` saves pictures of every page in every size and both sample reports during the tests. **Look at them after every change of the interface**, green tests are not enough. The screenshots in `docs` come from there (1172 wide).
+- `NERVUS_HOME=<folder>` starts Nervus with its own data beside the real one.
+- `cargo test -p nervus -- --ignored --nocapture real_line` runs a real speed test.
+- `nervus.exe --tray` starts without a window, `nervus.exe --quit` ends the running one after everything is saved.
 
-Fertig ist etwas erst, wenn Tests laufen, die Bilder stimmen und es in der echten App ausprobiert wurde. Was nicht geprüft wurde, ehrlich dazusagen.
+Something is done when the tests pass, the pictures look right and it was tried in the real app.
 
 ## Git
 
-- Commit-Texte auf Englisch. Committen und hochladen nur, wenn Elias oder Luiz es sagen.
-- Die Version wird immer gemeinsam erhöht: `app/nervus/Cargo.toml`, `app/core/Cargo.toml` und `app/nervus/assets/nervus.rc` (vier Einträge). Die App selbst liest sie aus `Cargo.toml`.
-- Das Copyright in den Dateieigenschaften steht in `app/nervus/assets/nervus.rc`.
+- Commit messages in English.
+- The version is raised in `app/nervus/Cargo.toml`, `app/core/Cargo.toml` and `app/nervus/assets/nervus.rc` (four entries) together. The app reads it from `Cargo.toml`.
 
-## Stand und offene Punkte
+## Open points
 
-Fertig: alle Funktionen der alten Version, dazu Speedtest, Antwortzeit nach Uhrzeit, Speedtests im PDF.
+- Installer with automatic updates, built on GitHub. A template for the Microsoft Store is in the history (`store/AppxManifest.xml` in `a903aad`).
+- Licence. Until there is one, nobody else may use the code.
+- Windows 10 was never tried. The icon font falls back to the older one there.
+- The program is not signed, so Windows warns on other PCs at the first start.
 
-Bewusst weggelassen: Pro-Version und Lizenzschlüssel (alles ist kostenlos), altes helles Design, Spendenknopf (erst wenn es einen Link gibt).
-
-Noch offen, jeweils erst nach Absprache:
-
-- Installationsprogramm mit automatischen Updates. Eine Vorlage für den Microsoft Store liegt in der Git-Geschichte (`store/AppxManifest.xml` in `a903aad`).
-- Bauen auf GitHub, Lizenz (Vorschlag GPL-3.0) und englische README vor einer Veröffentlichung.
-- Die exe ist nicht signiert, Windows warnt deshalb beim ersten Start auf fremden PCs.
+Left out on purpose: Pro version and licence keys (everything is free), the old classic design, and a donate button until there is a link for it.

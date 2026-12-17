@@ -1,12 +1,12 @@
-# Geheim: niemals hochladen
+# Secret: never upload
 Lizenz-PRIVAT/
 private-key*
 ausgestellt*.csv
 
-# Wird beim Bauen erzeugt
+# Created by the build
 target/
 
-# Persönliche Messdaten
+# Personal measurements
 errors.txt
 *.db
 *.sqlite*

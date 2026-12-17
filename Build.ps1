@@ -1,23 +1,23 @@
-# Testet und baut Nervus, installiert es auf diesem PC und startet es.
-# -NurBauen: nichts installieren. -Leise: danach nur neben der Uhr starten, ohne Fenster.
-param([switch]$NurBauen, [switch]$Leise)
+# Tests and builds Nervus, installs it on this PC and starts it.
+# -BuildOnly: do not install. -Tray: start next to the clock, without a window.
+param([switch]$BuildOnly, [switch]$Tray)
 $ErrorActionPreference = 'Stop'
 $cargo = (Get-Command cargo -ErrorAction SilentlyContinue).Source
 if (-not $cargo) { $cargo = "$HOME\.cargo\bin\cargo.exe" }
-if (-not (Test-Path $cargo)) { throw 'Rust fehlt. Einmalig von https://rustup.rs installieren, dazu die Visual Studio Build Tools mit "Desktopentwicklung mit C++".' }
+if (-not (Test-Path $cargo)) { throw 'Rust is missing. Install it from https://rustup.rs, together with the Visual Studio Build Tools and "Desktop development with C++".' }
 
 Push-Location "$PSScriptRoot\app"
 try {
   & $cargo test --workspace
-  if ($LASTEXITCODE) { throw 'Die Tests sind fehlgeschlagen, es wurde nichts installiert.' }
+  if ($LASTEXITCODE) { throw 'The tests failed, nothing was installed.' }
   & $cargo build --release
-  if ($LASTEXITCODE) { throw 'Das Bauen ist fehlgeschlagen, es wurde nichts installiert.' }
+  if ($LASTEXITCODE) { throw 'The build failed, nothing was installed.' }
 } finally { Pop-Location }
 $built = "$PSScriptRoot\app\target\release\nervus.exe"
-if ($NurBauen) { "Fertig: $built"; return }
+if ($BuildOnly) { "Done: $built"; return }
 
 $folder = "$env:LOCALAPPDATA\Programs\Nervus"; $exe = "$folder\nervus.exe"
-# Das laufende Nervus speichert und beendet sich selbst.
+# A running Nervus saves everything and ends by itself.
 $running = @(Get-Process nervus -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
 if ($running) {
   Start-Process $exe -ArgumentList '--quit' -Wait
@@ -27,5 +27,5 @@ New-Item -ItemType Directory $folder -Force | Out-Null
 Copy-Item $built $exe -Force
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\Nervus.lnk")
 $link.TargetPath = $exe; $link.WorkingDirectory = $folder; $link.Save()
-if ($Leise) { Start-Process $exe -ArgumentList '--tray' } else { Start-Process $exe }
-"Installiert und gestartet: $exe"
+if ($Tray) { Start-Process $exe -ArgumentList '--tray' } else { Start-Process $exe }
+"Installed and started: $exe"

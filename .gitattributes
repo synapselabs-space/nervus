@@ -1,4 +1,4 @@
-# Dateien unveraendert lassen, Zeilenenden sind fuer .ps1 wichtig
+# Keep files as they are, the line endings matter for .ps1
 * -text
 *.ps1 diff
 *.md diff

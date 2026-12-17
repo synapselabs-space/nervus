@@ -50,7 +50,7 @@ impl View {
                 t.pick("Count key presses", "Tastendrücke zählen"),
             ],
         };
-        self.ranking(g, s, &list, &keys, |(code, n)| (key_name(*code), *n as f64, t.count(*n)))
+        self.ranking(g, s, &list, &keys, |(code, n)| (key_name(*code, t), *n as f64, t.count(*n)))
     }
 
     pub(super) fn apps(&mut self, g: &Gfx, s: &Snapshot) -> f32 {

@@ -1,5 +1,6 @@
 //! Small questions to Windows: which program is in front, which key is that, start with Windows.
 
+use crate::texts::Texts;
 use std::path::PathBuf;
 use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND};
 use windows::Win32::System::Registry::*;
@@ -94,8 +95,42 @@ pub fn set_autostart(on: bool) -> std::result::Result<(), Box<dyn std::error::Er
 
 // ---- Keys and mouse -----------------------------------------------------------------------------
 
-/// The label of a key in the language of the keyboard.
-pub fn key_name(code: u16) -> String {
+/// The label of a key. Windows only knows its own language, so keys with a word on them are named here.
+/// Letters and signs depend on the keyboard and come from Windows.
+pub fn key_name(code: u16, t: Texts) -> String {
+    let word = match code {
+        0x01 => t.pick("Esc", "Esc"),
+        0x0E => t.pick("Backspace", "Rücktaste"),
+        0x0F => t.pick("Tab", "Tab"),
+        0x1C => t.pick("Enter", "Eingabe"),
+        0x1D => t.pick("Ctrl", "Strg"),
+        0x2A => t.pick("Shift", "Umschalt"),
+        0x36 => t.pick("Right Shift", "Umschalt rechts"),
+        0x38 => t.pick("Alt", "Alt"),
+        0x39 => t.pick("Space", "Leertaste"),
+        0x3A => t.pick("Caps Lock", "Feststelltaste"),
+        0x9C => t.pick("Num Enter", "Num Eingabe"),
+        0x9D => t.pick("Right Ctrl", "Strg rechts"),
+        0xB7 => t.pick("Print Screen", "Druck"),
+        0xB8 => t.pick("Alt Gr", "Alt Gr"),
+        0xC7 => t.pick("Home", "Pos1"),
+        0xC8 => t.pick("Up", "Pfeil hoch"),
+        0xC9 => t.pick("Page Up", "Bild hoch"),
+        0xCB => t.pick("Left", "Pfeil links"),
+        0xCD => t.pick("Right", "Pfeil rechts"),
+        0xCF => t.pick("End", "Ende"),
+        0xD0 => t.pick("Down", "Pfeil runter"),
+        0xD1 => t.pick("Page Down", "Bild runter"),
+        0xD2 => t.pick("Insert", "Einfg"),
+        0xD3 => t.pick("Delete", "Entf"),
+        0xDB => t.pick("Windows", "Windows"),
+        0xDC => t.pick("Right Windows", "Windows rechts"),
+        0xDD => t.pick("Menu", "Menü"),
+        _ => "",
+    };
+    if !word.is_empty() {
+        return word.into();
+    }
     let place = i32::from(code & 127) << 16 | i32::from(code >> 7) << 24;
     let mut name = [0u16; 64];
     match unsafe { GetKeyNameTextW(place, &mut name) } {
@@ -225,6 +260,7 @@ mod tests {
     fn programs_lose_their_folder() {
         assert_eq!(program_name(r"C:\a\Game.EXE"), "Game");
         assert_eq!(program_name("ü"), "ü");
-        assert!(!key_name(30).is_empty());
+        assert!(!key_name(30, Texts { german: true }).is_empty());
+        assert_eq!([false, true].map(|german| key_name(0x39, Texts { german })), ["Space", "Leertaste"]);
     }
 }

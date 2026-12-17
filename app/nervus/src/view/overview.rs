@@ -114,7 +114,7 @@ impl View {
         self.linked_card(g, p.x, p.y, p.w, p.h, t.pick("Top keys", "Häufigste Tasten"), 0, Page::Keyboard);
         let keys = s.activity[self.period].top_keys();
         let most = keys.first().map_or(1, |k| k.1) as f64;
-        let lines = keys.iter().take(p.room()).map(|(code, n)| Line { name: key_name(*code), amount: t.count(*n), share: *n as f64 / most });
+        let lines = keys.iter().take(p.room()).map(|(code, n)| Line { name: key_name(*code, t), amount: t.count(*n), share: *n as f64 / most });
         self.lines(g, s, p, lines, KEY_BARS, LILAC);
     }
 

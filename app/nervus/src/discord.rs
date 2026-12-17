@@ -125,7 +125,7 @@ fn value(s: &Snapshot, part: Part) -> Option<String> {
             }
         }),
         Part::Keys => (!activity.keys.is_empty()).then(|| join(&t.count(activity.presses()), t.pick("key presses", "Tastendrücke"))),
-        Part::TopKey => activity.top_keys().first().map(|(key, _)| join(t.pick("Most used key", "Häufigste Taste"), &key_name(*key))),
+        Part::TopKey => activity.top_keys().first().map(|(key, _)| join(t.pick("Most used key", "Häufigste Taste"), &key_name(*key, t))),
         Part::Clicks => (activity.all_clicks() > 0).then(|| join(&t.count(activity.all_clicks()), t.pick("clicks", "Klicks"))),
         Part::Travel => (activity.travel > 0.0).then(|| join(t.pick("Mouse", "Maus"), &t.distance(activity.travel, s.options.dpi))),
         Part::TopApp => activity.top_apps().first().map(|(app, _)| format!("{} {}", t.pick("Mostly in", "Meistens in"), app.chars().take(40).collect::<String>())),
