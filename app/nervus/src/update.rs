@@ -178,6 +178,13 @@ mod tests {
         assert!(!newer("2.1.0", "2.1.0") && !newer("2.0.9", "2.1.0") && !newer("3.0", "2.1.0") && !newer("x.1.1", "2.1.0"));
     }
 
+    /// Asks GitHub: `cargo test -- --ignored --nocapture real_release`. Before a release is published, this version is the newest.
+    #[test]
+    #[ignore]
+    fn real_release() {
+        assert_eq!(look(), Update::Newest);
+    }
+
     #[test]
     fn only_our_signature_counts() {
         // Really signed, but for a version nobody would install any more.
