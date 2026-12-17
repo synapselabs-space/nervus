@@ -39,7 +39,7 @@ Nervus kann im Discord-Profil zeigen, wie die Verbindung läuft. Der Schalter is
 
 Einmal einrichten:
 
-1. Auf https://discord.com/developers/applications eine Anwendung mit dem Namen „Nervus“ anlegen.
+1. Auf https://discord.com/developers/applications Nervus anlegen.„Nervus“ anlegen.
 2. Unter „Rich Presence“ die vier Bilder aus `Logo\Discord` hochladen. Die Namen müssen `nervus`, `good`, `warn` und `paused` bleiben.
 3. Unter „General Information“ die „Application ID“ kopieren und in `src\brand.json` bei `discord_id` eintragen. Sie ist nicht geheim.
 4. Neu bauen und installieren.

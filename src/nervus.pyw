@@ -632,7 +632,7 @@ def rich_card():
  play=rich_playing();values=rich_values()
  lines=[T('Messung pausiert')] if paused else [t for t in (rich_line(1,values),rich_line(2,values)) if t]
  mood='paused' if paused else 'good' if not samples or status in ('Verbindung stabil','Internet erreichbar','Ein Ziel ohne Antwort') else 'warn'
- card={'type':3,'assets':{'large_image':'nervus','large_text':NAME+' · Made by Synapse Labs','small_image':mood,'small_text':T('Pausiert' if paused else status)}}
+ card={'name':NAME,'type':3,'assets':{'large_image':'nervus','large_text':NAME+' · Made by Synapse Labs','small_image':mood,'small_text':T('Pausiert' if paused else status)}}
  if lines:card.update(details=lines[0],status_display_type=2)
  if len(lines)>1:card['state']=lines[1]
  if settings['rich_timer']:card['timestamps']={'start':int(time.mktime(time.strptime(play['start'],'%Y-%m-%d %H:%M:%S'))) if play and rich_place('game') else opened}

@@ -68,7 +68,7 @@ class Presence:
 
     def _set(self, activity):
         if activity and self.plain:
-            activity = {k: v for k, v in activity.items() if k not in ('type', 'status_display_type')}
+            activity = {k: v for k, v in activity.items() if k not in ('name', 'type', 'status_display_type')}
         nonce = str(uuid.uuid4())
         self._send(FRAME, {'cmd': 'SET_ACTIVITY', 'args': {'pid': os.getpid(), 'activity': activity}, 'nonce': nonce})
         answer = self._reply(nonce)
